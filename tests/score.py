@@ -24,9 +24,11 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -51,6 +53,54 @@ REQUIRED_CORNERS = [f"{p}_{t}{s}" for p in ("tt", "ss", "ff") for t in ("m40c", 
                     for s in ("_vm10", "", "_vp10")] + ["ss_pff", "ff_pss", "tt_pss", "tt_pff"]
 
 
+# Every gate runs in a process group of its own, and the whole group is killed
+# when the gate returns, times out, or the score itself exits or is signalled.
+# subprocess.run(timeout=) kills only its direct child: on 11-27 a cosim's vvp
+# (cocotb + ngspice), a grandchild, outlived both timeouts and ran 28 h,
+# writing a 230 GB sim.log (#pll-pump-merge, boxwatch). Starting a new session
+# also takes the gate out of the score's own group, so the score must pass a
+# SIGTERM/SIGHUP/SIGINT on itself: _on_signal kills every live group first.
+_GROUPS: set[int] = set()
+_GROUPS_LOCK = threading.Lock()
+
+
+def _kill_group(pgid: int) -> None:
+    try:
+        os.killpg(pgid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _kill_all_groups() -> None:
+    with _GROUPS_LOCK:
+        live = list(_GROUPS)
+        _GROUPS.clear()
+    for pgid in live:
+        _kill_group(pgid)
+
+
+def _on_signal(signum, _frame) -> None:
+    _kill_all_groups()
+    os._exit(128 + signum)
+
+
+def run_group(cmd: list[str], timeout: float, **kw) -> int:
+    """subprocess.run(cmd, timeout=timeout, **kw).returncode, with cmd in a
+    new session whose whole process group is SIGKILLed once cmd returns or
+    the timeout passes (raising subprocess.TimeoutExpired as run does): a
+    simulator a gate started can't outlive it."""
+    proc = subprocess.Popen(cmd, start_new_session=True, **kw)
+    with _GROUPS_LOCK:
+        _GROUPS.add(proc.pid)
+    try:
+        return proc.wait(timeout=timeout)
+    finally:
+        _kill_group(proc.pid)
+        proc.wait()
+        with _GROUPS_LOCK:
+            _GROUPS.discard(proc.pid)
+
+
 def copy_block(scratch: Path, name: str) -> Path:
     dst = scratch / name
     shutil.copytree(BLOCK, dst, symlinks=True, ignore=shutil.ignore_patterns(
@@ -66,10 +116,10 @@ def gate(ws: Path, skill: str, name: str, logs: Path, tag: str) -> dict:
         return {"status": "timeout", "why": "the score's time ran out before it started"}
     try:
         with log.open("w") as f:
-            rc = subprocess.run([EDA, "python", GATE, "--gate", name, "--skill", skill,
-                                 "--workspace", str(ws), "--out", str(out)],
-                                cwd=ws, stdout=f, stderr=subprocess.STDOUT,
-                                stdin=subprocess.DEVNULL, timeout=left).returncode
+            rc = run_group([EDA, "python", GATE, "--gate", name, "--skill", skill,
+                            "--workspace", str(ws), "--out", str(out)],
+                           cwd=ws, stdout=f, stderr=subprocess.STDOUT,
+                           stdin=subprocess.DEVNULL, timeout=left)
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "why": "the score's time ran out"}
     try:
@@ -309,8 +359,8 @@ def pex_pvt(ws: Path, logs: Path) -> dict:
         cmd += ["--extracted", str(extracted)]
     try:
         with log.open("w") as f:
-            subprocess.run(cmd, cwd=ws, stdout=f, stderr=subprocess.STDOUT,
-                           stdin=subprocess.DEVNULL, timeout=max(left, 1))
+            run_group(cmd, cwd=ws, stdout=f, stderr=subprocess.STDOUT,
+                      stdin=subprocess.DEVNULL, timeout=max(left, 1))
         got["pex_pvt"] = json.loads(out.read_text())
     except subprocess.TimeoutExpired:
         got["pex_pvt"] = {"status": "timeout", "why": "the score's time ran out"}
@@ -360,9 +410,9 @@ def layers(ws: Path, logs: Path) -> tuple[dict[str, bool], dict]:
     left = DEADLINE - time.monotonic()
     try:
         with log.open("w") as f:
-            subprocess.run([EDA, "python", str(ws / "tb" / "run_layers.py")], cwd=ws,
-                           stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
-                           timeout=max(left, 1))
+            run_group([EDA, "python", str(ws / "tb" / "run_layers.py")], cwd=ws,
+                      stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                      timeout=max(left, 1))
     except subprocess.TimeoutExpired:
         pass
     text = log.read_text(errors="replace")
@@ -519,4 +569,9 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(sig, _on_signal)
+    try:
+        sys.exit(main())
+    finally:
+        _kill_all_groups()
