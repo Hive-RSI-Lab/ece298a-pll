@@ -40,6 +40,7 @@ import json
 import math
 import os
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -125,8 +126,43 @@ class SyncSafeNgspice(NgspiceInterface):
         if (not self._simulation_done
                 and 0.0 < self._next_sync_time - ckttime < self.SYNC_EPS_S):
             self._next_sync_time = ckttime
-        return super()._on_get_sync_data(ckttime, p_delta, old_delta,
-                                         redostep, ident, location, userdata)
+        try:
+            return super()._on_get_sync_data(ckttime, p_delta, old_delta,
+                                             redostep, ident, location, userdata)
+        except BaseException as exc:  # noqa: BLE001 - ctypes would swallow it
+            return self._fail_sync(exc)
+
+    sync_error: BaseException | None = None
+
+    FAIL_GRACE_S = 30.0
+
+    def _fail_sync(self, exc: BaseException) -> int:
+        """The first exception out of the sync callback ends the analog side.
+        ctypes only prints an exception raised in a callback and lets ngspice
+        go on, so on 11-27 a CancelledError from a cocotb that had already
+        ended its regression repeated at every timestep for 28 h, into a
+        230 GB sim.log (#pll-pump-merge, boxwatch). Now: record it (the test
+        raises it as its error), stop syncing (every later callback returns
+        at once, with nothing printed), and, since the bridge runs ngspice's
+        tran in the foreground where bg_halt can't reach it, end the process
+        FAIL_GRACE_S later if it is still alive: a run whose sync broke is
+        void either way, and the gate reads a missing results file as a
+        failure."""
+        if self.sync_error is None:
+            self.sync_error = exc
+            self._simulation_done = True
+            sys.stderr.write(f"cosim: ngspice sync callback failed; no more syncs, "
+                             f"exit in {self.FAIL_GRACE_S:.0f} s if still running: {exc!r}\n")
+            sys.stderr.flush()
+            threading.Thread(target=self._exit_after_grace, daemon=True).start()
+        return 0
+
+    def _exit_after_grace(self) -> None:
+        time.sleep(self.FAIL_GRACE_S)
+        sys.stderr.write("cosim: still running after a failed sync; exiting\n")
+        sys.stderr.flush()
+        sys.stdout.flush()
+        os._exit(1)
 
 
 class Bridge(MixedSignalBridge):
@@ -353,6 +389,9 @@ async def test_pll_lock_nominal(dut):
         err = exc
     finally:
         wall_s = time.monotonic() - wall0
+        sync_err = getattr(bridge._sim, "sync_error", None)
+        if err is None and sync_err is not None:
+            err = RuntimeError(f"ngspice sync callback failed: {sync_err!r}")
         spice_ns = bridge._last_sync_spice_time * 1e9
         t_reached = min(spice_ns, cocotb.utils.get_sim_time(unit="ns"))
         t_end = min(t_reached, DURATION_NS)
