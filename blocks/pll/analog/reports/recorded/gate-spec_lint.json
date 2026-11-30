@@ -3,7 +3,7 @@
  "gate": "spec_lint",
  "phase": "P1",
  "tool": "spec_lint_ade",
- "input_digest": "json_canonical:6a0f6bc7c77a3bfd0f9599da2a4daf2acfdc0bc65b7d32ab652fe498e7b2ebdb",
+ "input_digest": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
  "status": "pass",
  "criteria": {
   "fail_severities": [
@@ -53,9 +53,9 @@
   ]
  },
  "inputs_at_start": {
-  "spec_yaml": "json_canonical:6a0f6bc7c77a3bfd0f9599da2a4daf2acfdc0bc65b7d32ab652fe498e7b2ebdb"
+  "spec_yaml": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744"
  },
  "strength_at_start": 0,
- "recorded_ts": "2026-11-11T08:20:05",
- "attempts": 29
+ "recorded_ts": "2026-11-29T18:13:29",
+ "attempts": 32
 }

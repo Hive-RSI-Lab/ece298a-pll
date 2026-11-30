@@ -4,7 +4,7 @@
  "block": "pll",
  "workspace": "blocks/pll",
  "created": "2026-09-27T00:27:07",
- "updated": "2026-11-10T05:44:31",
+ "updated": "2026-11-29T19:13:58",
  "phase": "P2",
  "toolchain": null,
  "gates": {
@@ -353,9 +353,9 @@
   "top_harden": {
    "phase": "P3",
    "status": "pass",
-   "attempts": 33,
+   "attempts": 36,
    "last": {
-    "ts": "2026-11-10T05:42:07",
+    "ts": "2026-11-29T18:43:33",
     "status": "pass",
     "failing_count": 0,
     "total": 0,
@@ -363,14 +363,14 @@
      "digital_rtl": "dir_text:ce8b987d727336e7b1b2b1567985a24a8a6cfbbabe67a0d4a0de2e80476907db",
      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
      "digital_spec": "json_canonical:78b4a0f063fd37769f3297d0430caafbbb18aa3a196a0e96455aef00c64a68d4",
-     "analog_layout": "dir_text:694748310b756094dbb36e66d23d1777dd45ce98ec61883ee98ec538c342f7c2",
-     "analog_netlist": "dir_text:72e7200a3c9e02cd78bdc112073ef262fb3544a58a254495026d2470c42bd773",
-     "analog_sizing": "json_canonical:08a286fe28cea1d5117d2aa1388d5be8b26279f33d4eb29b189e9030a66e8b0e",
-     "analog_spec": "json_canonical:e83ce1631a319ff62b62a11b82ac06db943156d3cd5f10ddac3860926b9e644f",
-     "macro_lib": "dir_text:b129fb043075d31f30cca49bb40c933ca21c17187e1430afe03ad583b2d7a34f",
+     "analog_layout": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+     "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+     "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+     "analog_spec": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
+     "macro_lib": "dir_text:402648f864e3b1f807b9e77583b530c86b7b1dce28e5426022991aaa7ad85ba5",
      "top_sdc": null,
      "digital_sdc": "text_eol:ff632aa8510144e28c641f9894cb92bc00df14548edd43d30b98311a7c04baee",
-     "top_override": "json_canonical:6697759a6f0b930a4f5c4e27662b2ca6fb0920ec7ba7e6f9eba502cea04411bb",
+     "top_override": "json_canonical:6bf16c230b2ccb9d79b3e6fc67f5ebb4d05cd7d90a17347c29650d216ab25014",
      "digital_override": "json_canonical:63af259ef061e65a95c14cfc962522bbc4dde79425aa893e1ee9aae447b2b3bf",
      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32",
@@ -382,7 +382,7 @@
     "strength": 2,
     "job": null,
     "facts": {
-     "wall_s": 54.73
+     "wall_s": 50.31
     }
    },
    "history": [
@@ -1251,23 +1251,113 @@
      "facts": {
       "wall_s": 54.73
      }
+    },
+    {
+     "ts": "2026-11-29T11:47:14",
+     "status": "fail",
+     "failing_count": 1,
+     "total": 1,
+     "inputs": {
+      "digital_rtl": "dir_text:ce8b987d727336e7b1b2b1567985a24a8a6cfbbabe67a0d4a0de2e80476907db",
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "digital_spec": "json_canonical:78b4a0f063fd37769f3297d0430caafbbb18aa3a196a0e96455aef00c64a68d4",
+      "analog_layout": "dir_text:acf15bddcffdab85f19ba16110fe18690065947c0a245d7e13d73f648759bfa4",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:ba69187ccac443f5ab83cc017f8416143fc47fd34754801870ccddafff2da09e",
+      "macro_lib": "dir_text:4543d4f7ff5fff1886e9a93e26c2a5cf8773cd8df0d5f67c3f3785254a27472a",
+      "top_sdc": null,
+      "digital_sdc": "text_eol:ff632aa8510144e28c641f9894cb92bc00df14548edd43d30b98311a7c04baee",
+      "top_override": "json_canonical:6bf16c230b2ccb9d79b3e6fc67f5ebb4d05cd7d90a17347c29650d216ab25014",
+      "digital_override": "json_canonical:63af259ef061e65a95c14cfc962522bbc4dde79425aa893e1ee9aae447b2b3bf",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32",
+      "pdk_librelane": "dir_text:34d9ac7321e45f53bb312360322931fa53cbee081929f4bd7047d6e84b5fdb37",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d",
+      "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
+     },
+     "strength": 2,
+     "job": null,
+     "facts": {
+      "wall_s": 38.42
+     }
+    },
+    {
+     "ts": "2026-11-29T17:50:25",
+     "status": "fail",
+     "failing_count": 1,
+     "total": 1,
+     "inputs": {
+      "digital_rtl": "dir_text:ce8b987d727336e7b1b2b1567985a24a8a6cfbbabe67a0d4a0de2e80476907db",
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "digital_spec": "json_canonical:78b4a0f063fd37769f3297d0430caafbbb18aa3a196a0e96455aef00c64a68d4",
+      "analog_layout": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:ba69187ccac443f5ab83cc017f8416143fc47fd34754801870ccddafff2da09e",
+      "macro_lib": "dir_text:84a9b59f01fe473ebfd1166b2c63183f6c7b9f2eb4f800488700b772e60822ce",
+      "top_sdc": null,
+      "digital_sdc": "text_eol:ff632aa8510144e28c641f9894cb92bc00df14548edd43d30b98311a7c04baee",
+      "top_override": "json_canonical:6bf16c230b2ccb9d79b3e6fc67f5ebb4d05cd7d90a17347c29650d216ab25014",
+      "digital_override": "json_canonical:63af259ef061e65a95c14cfc962522bbc4dde79425aa893e1ee9aae447b2b3bf",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32",
+      "pdk_librelane": "dir_text:34d9ac7321e45f53bb312360322931fa53cbee081929f4bd7047d6e84b5fdb37",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d",
+      "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
+     },
+     "strength": 2,
+     "job": null
+    },
+    {
+     "ts": "2026-11-29T18:43:33",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "digital_rtl": "dir_text:ce8b987d727336e7b1b2b1567985a24a8a6cfbbabe67a0d4a0de2e80476907db",
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "digital_spec": "json_canonical:78b4a0f063fd37769f3297d0430caafbbb18aa3a196a0e96455aef00c64a68d4",
+      "analog_layout": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
+      "macro_lib": "dir_text:402648f864e3b1f807b9e77583b530c86b7b1dce28e5426022991aaa7ad85ba5",
+      "top_sdc": null,
+      "digital_sdc": "text_eol:ff632aa8510144e28c641f9894cb92bc00df14548edd43d30b98311a7c04baee",
+      "top_override": "json_canonical:6bf16c230b2ccb9d79b3e6fc67f5ebb4d05cd7d90a17347c29650d216ab25014",
+      "digital_override": "json_canonical:63af259ef061e65a95c14cfc962522bbc4dde79425aa893e1ee9aae447b2b3bf",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32",
+      "pdk_librelane": "dir_text:34d9ac7321e45f53bb312360322931fa53cbee081929f4bd7047d6e84b5fdb37",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d",
+      "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
+     },
+     "strength": 2,
+     "job": null,
+     "facts": {
+      "wall_s": 50.31
+     }
     }
    ]
   },
   "top_lvs": {
    "phase": "P3",
    "status": "pass",
-   "attempts": 13,
+   "attempts": 14,
    "last": {
-    "ts": "2026-11-10T05:43:35",
+    "ts": "2026-11-29T19:02:50",
     "status": "pass",
     "failing_count": 0,
     "total": 0,
     "inputs": {
-     "top_gds": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
-     "top_spec": "json_canonical:63a18759ee083459ec5890f9d3f26bfdd649586173c55fc2318ad0fc9f52244c",
-     "top_macros": "dir_text:50f423f8e7a3eef8237eb7a5719731b72450412ba7b892289093bffefb089ce0",
-     "top_pnl": "dir_text:d56383669a326d4c474398f73fc2af5955abc735106c806b95ae382efeafa8b1",
+     "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+     "top_spec": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
+     "top_macros": "dir_text:d64bd5ab9ea7864308076558c2e6c9a20a03733459fc7bcfa0750089e0dfe782",
+     "top_pnl": "dir_text:fb1da7534469d80015006341ce999fc5c8ce8f553619df3ecb892889f259a8a0",
      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
      "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
@@ -1464,21 +1554,38 @@
      },
      "strength": 0,
      "job": null
+    },
+    {
+     "ts": "2026-11-29T19:02:50",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+      "top_spec": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
+      "top_macros": "dir_text:d64bd5ab9ea7864308076558c2e6c9a20a03733459fc7bcfa0750089e0dfe782",
+      "top_pnl": "dir_text:fb1da7534469d80015006341ce999fc5c8ce8f553619df3ecb892889f259a8a0",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
+     },
+     "strength": 0,
+     "job": null
     }
    ]
   },
   "top_drc": {
    "phase": "P3",
    "status": "pass",
-   "attempts": 13,
+   "attempts": 14,
    "last": {
-    "ts": "2026-11-10T05:43:33",
+    "ts": "2026-11-29T18:48:23",
     "status": "pass",
     "failing_count": 0,
     "total": 0,
     "inputs": {
-     "top_gds": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
-     "top_spec": "json_canonical:63a18759ee083459ec5890f9d3f26bfdd649586173c55fc2318ad0fc9f52244c",
+     "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+     "top_spec": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d"
@@ -1697,21 +1804,40 @@
       "magic_count": 0,
       "klayout_count": 0
      }
+    },
+    {
+     "ts": "2026-11-29T18:48:23",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+      "top_spec": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d"
+     },
+     "strength": 0,
+     "job": null,
+     "facts": {
+      "magic_count": 0,
+      "klayout_count": 0
+     }
     }
    ]
   },
   "precheck": {
    "phase": "P3",
    "status": "pass",
-   "attempts": 12,
+   "attempts": 13,
    "last": {
-    "ts": "2026-11-10T05:44:31",
+    "ts": "2026-11-29T19:13:58",
     "status": "pass",
     "failing_count": 0,
     "total": 0,
     "inputs": {
-     "top_gds": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
-     "top_lef": "dir_text:7c30ce3d75f9941ba858c0b7eee87c7fa53f44d6c9c95f321e4d19cd8b26c539",
+     "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+     "top_lef": "dir_text:599de5d6ace5dbe4649ee9ed4915140cf898e93de4a129fd870429579b05912c",
      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
@@ -1911,23 +2037,42 @@
      "facts": {
       "checks_run": 12
      }
+    },
+    {
+     "ts": "2026-11-29T19:13:58",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+      "top_lef": "dir_text:599de5d6ace5dbe4649ee9ed4915140cf898e93de4a129fd870429579b05912c",
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
+      "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d"
+     },
+     "strength": 0,
+     "job": null,
+     "facts": {
+      "checks_run": 12
+     }
     }
    ]
   },
   "macro_lib": {
    "phase": "P3",
    "status": "pass",
-   "attempts": 3,
+   "attempts": 7,
    "last": {
-    "ts": "2026-11-10T05:40:44",
+    "ts": "2026-11-29T18:34:45",
     "status": "pass",
     "failing_count": 0,
     "total": 0,
     "inputs": {
      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
-     "analog_netlist": "dir_text:72e7200a3c9e02cd78bdc112073ef262fb3544a58a254495026d2470c42bd773",
-     "analog_sizing": "json_canonical:08a286fe28cea1d5117d2aa1388d5be8b26279f33d4eb29b189e9030a66e8b0e",
-     "analog_spec": "json_canonical:e83ce1631a319ff62b62a11b82ac06db943156d3cd5f10ddac3860926b9e644f",
+     "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+     "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+     "analog_spec": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
      "pdk_models": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32"
@@ -1941,36 +2086,36 @@
        "vdd": 3.3,
        "input_cap_pf": {
         "cp_trim0": {
-         "capacitance": 0.012933151515151516,
-         "rise_capacitance": 0.01226739393939394,
-         "fall_capacitance": 0.012933151515151516
+         "capacitance": 0.03159060606060606,
+         "rise_capacitance": 0.03043030303030303,
+         "fall_capacitance": 0.03159060606060606
         },
         "cp_trim1": {
-         "capacitance": 0.013874696969696971,
-         "rise_capacitance": 0.013874696969696971,
-         "fall_capacitance": 0.013794545454545455
+         "capacitance": 0.03236,
+         "rise_capacitance": 0.03223242424242424,
+         "fall_capacitance": 0.03236
         },
         "pfd_dn": {
-         "capacitance": 0.029460272727272727,
-         "rise_capacitance": 0.029438727272727273,
-         "fall_capacitance": 0.029460272727272727
+         "capacitance": 0.026279818181818182,
+         "rise_capacitance": 0.026278272727272727,
+         "fall_capacitance": 0.026279818181818182
         },
         "pfd_up": {
-         "capacitance": 0.03381515151515151,
-         "rise_capacitance": 0.033746060606060606,
-         "fall_capacitance": 0.03381515151515151
+         "capacitance": 0.031636363636363636,
+         "rise_capacitance": 0.03156151515151515,
+         "fall_capacitance": 0.031636363636363636
         },
         "pll_en": {
-         "capacitance": 0.05992060606060606,
-         "rise_capacitance": 0.0583460606060606,
-         "fall_capacitance": 0.05992060606060606
+         "capacitance": 0.1035869696969697,
+         "rise_capacitance": 0.10241454545454545,
+         "fall_capacitance": 0.1035869696969697
         }
        },
        "running_mhz_by_load": {
         "vco_div2": [
-         129.23,
-         129.18,
-         128.98
+         125.68,
+         125.66,
+         125.64
         ]
        }
       },
@@ -1979,36 +2124,36 @@
        "vdd": 3.0,
        "input_cap_pf": {
         "cp_trim0": {
-         "capacitance": 0.013082,
-         "rise_capacitance": 0.012483433333333334,
-         "fall_capacitance": 0.013082
+         "capacitance": 0.031668800000000004,
+         "rise_capacitance": 0.030596166666666667,
+         "fall_capacitance": 0.031668800000000004
         },
         "cp_trim1": {
-         "capacitance": 0.013840266666666665,
-         "rise_capacitance": 0.013840266666666665,
-         "fall_capacitance": 0.013759033333333334
+         "capacitance": 0.032195966666666666,
+         "rise_capacitance": 0.03205003333333333,
+         "fall_capacitance": 0.032195966666666666
         },
         "pfd_dn": {
-         "capacitance": 0.02978503333333333,
-         "rise_capacitance": 0.029773233333333333,
-         "fall_capacitance": 0.02978503333333333
+         "capacitance": 0.026563866666666668,
+         "rise_capacitance": 0.026562099999999998,
+         "fall_capacitance": 0.026563866666666668
         },
         "pfd_up": {
-         "capacitance": 0.033569666666666664,
-         "rise_capacitance": 0.033524,
-         "fall_capacitance": 0.033569666666666664
+         "capacitance": 0.03143086666666667,
+         "rise_capacitance": 0.03130823333333334,
+         "fall_capacitance": 0.03143086666666667
         },
         "pll_en": {
-         "capacitance": 0.061448,
-         "rise_capacitance": 0.060005666666666665,
-         "fall_capacitance": 0.061448
+         "capacitance": 0.10209166666666665,
+         "rise_capacitance": 0.101038,
+         "fall_capacitance": 0.10209166666666665
         }
        },
        "running_mhz_by_load": {
         "vco_div2": [
-         99.31,
-         99.29,
-         99.15
+         95.71,
+         95.71,
+         95.7
         ]
        }
       },
@@ -2017,36 +2162,36 @@
        "vdd": 3.6,
        "input_cap_pf": {
         "cp_trim0": {
-         "capacitance": 0.012801472222222223,
-         "rise_capacitance": 0.012075388888888887,
-         "fall_capacitance": 0.012801472222222223
+         "capacitance": 0.031510555555555556,
+         "rise_capacitance": 0.030297222222222222,
+         "fall_capacitance": 0.031510555555555556
         },
         "cp_trim1": {
-         "capacitance": 0.013907083333333332,
-         "rise_capacitance": 0.013907083333333332,
-         "fall_capacitance": 0.013835583333333333
+         "capacitance": 0.03251972222222222,
+         "rise_capacitance": 0.032419444444444445,
+         "fall_capacitance": 0.03251972222222222
         },
         "pfd_dn": {
-         "capacitance": 0.02916,
-         "rise_capacitance": 0.029159444444444446,
-         "fall_capacitance": 0.02916
+         "capacitance": 0.026010305555555554,
+         "rise_capacitance": 0.026010305555555554,
+         "fall_capacitance": 0.02600808333333333
         },
         "pfd_up": {
-         "capacitance": 0.033971388888888884,
-         "rise_capacitance": 0.03396138888888889,
-         "fall_capacitance": 0.033971388888888884
+         "capacitance": 0.03185027777777778,
+         "rise_capacitance": 0.03181083333333334,
+         "fall_capacitance": 0.03185027777777778
         },
         "pll_en": {
-         "capacitance": 0.058020555555555554,
-         "rise_capacitance": 0.0566575,
-         "fall_capacitance": 0.058020555555555554
+         "capacitance": 0.10500416666666666,
+         "rise_capacitance": 0.10384861111111111,
+         "fall_capacitance": 0.10500416666666666
         }
        },
        "running_mhz_by_load": {
         "vco_div2": [
-         156.05,
-         155.98,
-         155.57
+         151.33,
+         151.33,
+         151.29
         ]
        }
       }
@@ -2456,6 +2601,546 @@
        }
       }
      }
+    },
+    {
+     "ts": "2026-11-29T11:45:51",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:ba69187ccac443f5ab83cc017f8416143fc47fd34754801870ccddafff2da09e",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_models": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32"
+     },
+     "strength": 1,
+     "job": null,
+     "facts": {
+      "corners": {
+       "tt_025C_3v30": {
+        "lib": "pll_analog__tt_025C_3v30.lib",
+        "vdd": 3.3,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.032005757575757576,
+          "rise_capacitance": 0.03085151515151515,
+          "fall_capacitance": 0.032005757575757576
+         },
+         "cp_trim1": {
+          "capacitance": 0.03246727272727273,
+          "rise_capacitance": 0.0323369696969697,
+          "fall_capacitance": 0.03246727272727273
+         },
+         "pfd_dn": {
+          "capacitance": 0.025812787878787883,
+          "rise_capacitance": 0.025808121212121213,
+          "fall_capacitance": 0.025812787878787883
+         },
+         "pfd_up": {
+          "capacitance": 0.030749090909090913,
+          "rise_capacitance": 0.030670606060606058,
+          "fall_capacitance": 0.030749090909090913
+         },
+         "pll_en": {
+          "capacitance": 0.10268848484848485,
+          "rise_capacitance": 0.10136545454545455,
+          "fall_capacitance": 0.10268848484848485
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          125.09,
+          125.08,
+          125.06
+         ]
+        }
+       },
+       "ss_125C_3v00": {
+        "lib": "pll_analog__ss_125C_3v00.lib",
+        "vdd": 3.0,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.032077166666666664,
+          "rise_capacitance": 0.03100416666666667,
+          "fall_capacitance": 0.032077166666666664
+         },
+         "cp_trim1": {
+          "capacitance": 0.032299966666666666,
+          "rise_capacitance": 0.03215423333333334,
+          "fall_capacitance": 0.032299966666666666
+         },
+         "pfd_dn": {
+          "capacitance": 0.026096499999999998,
+          "rise_capacitance": 0.026093433333333336,
+          "fall_capacitance": 0.026096499999999998
+         },
+         "pfd_up": {
+          "capacitance": 0.030529499999999998,
+          "rise_capacitance": 0.030408300000000003,
+          "fall_capacitance": 0.030529499999999998
+         },
+         "pll_en": {
+          "capacitance": 0.101144,
+          "rise_capacitance": 0.09990133333333334,
+          "fall_capacitance": 0.101144
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          95.62,
+          95.62,
+          95.61
+         ]
+        }
+       },
+       "ff_n40C_3v60": {
+        "lib": "pll_analog__ff_n40C_3v60.lib",
+        "vdd": 3.6,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031946111111111106,
+          "rise_capacitance": 0.030731666666666668,
+          "fall_capacitance": 0.031946111111111106
+         },
+         "cp_trim1": {
+          "capacitance": 0.03262388888888889,
+          "rise_capacitance": 0.032523611111111114,
+          "fall_capacitance": 0.03262388888888889
+         },
+         "pfd_dn": {
+          "capacitance": 0.025539916666666666,
+          "rise_capacitance": 0.025539055555555554,
+          "fall_capacitance": 0.025539916666666666
+         },
+         "pfd_up": {
+          "capacitance": 0.030951666666666666,
+          "rise_capacitance": 0.03091027777777778,
+          "fall_capacitance": 0.030951666666666666
+         },
+         "pll_en": {
+          "capacitance": 0.10425861111111111,
+          "rise_capacitance": 0.10294388888888889,
+          "fall_capacitance": 0.10425861111111111
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          151.22,
+          151.22,
+          151.17
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "ts": "2026-11-29T17:33:26",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:ba69187ccac443f5ab83cc017f8416143fc47fd34754801870ccddafff2da09e",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_models": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32"
+     },
+     "strength": 1,
+     "job": null,
+     "facts": {
+      "corners": {
+       "tt_025C_3v30": {
+        "lib": "pll_analog__tt_025C_3v30.lib",
+        "vdd": 3.3,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.03159060606060606,
+          "rise_capacitance": 0.03043030303030303,
+          "fall_capacitance": 0.03159060606060606
+         },
+         "cp_trim1": {
+          "capacitance": 0.03236,
+          "rise_capacitance": 0.03223242424242424,
+          "fall_capacitance": 0.03236
+         },
+         "pfd_dn": {
+          "capacitance": 0.026279818181818182,
+          "rise_capacitance": 0.026278272727272727,
+          "fall_capacitance": 0.026279818181818182
+         },
+         "pfd_up": {
+          "capacitance": 0.031636363636363636,
+          "rise_capacitance": 0.03156151515151515,
+          "fall_capacitance": 0.031636363636363636
+         },
+         "pll_en": {
+          "capacitance": 0.1035869696969697,
+          "rise_capacitance": 0.10241454545454545,
+          "fall_capacitance": 0.1035869696969697
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          125.68,
+          125.66,
+          125.64
+         ]
+        }
+       },
+       "ss_125C_3v00": {
+        "lib": "pll_analog__ss_125C_3v00.lib",
+        "vdd": 3.0,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031668800000000004,
+          "rise_capacitance": 0.030596166666666667,
+          "fall_capacitance": 0.031668800000000004
+         },
+         "cp_trim1": {
+          "capacitance": 0.032195966666666666,
+          "rise_capacitance": 0.03205003333333333,
+          "fall_capacitance": 0.032195966666666666
+         },
+         "pfd_dn": {
+          "capacitance": 0.026563866666666668,
+          "rise_capacitance": 0.026562099999999998,
+          "fall_capacitance": 0.026563866666666668
+         },
+         "pfd_up": {
+          "capacitance": 0.03143086666666667,
+          "rise_capacitance": 0.03130823333333334,
+          "fall_capacitance": 0.03143086666666667
+         },
+         "pll_en": {
+          "capacitance": 0.10209166666666665,
+          "rise_capacitance": 0.101038,
+          "fall_capacitance": 0.10209166666666665
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          95.71,
+          95.71,
+          95.7
+         ]
+        }
+       },
+       "ff_n40C_3v60": {
+        "lib": "pll_analog__ff_n40C_3v60.lib",
+        "vdd": 3.6,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031510555555555556,
+          "rise_capacitance": 0.030297222222222222,
+          "fall_capacitance": 0.031510555555555556
+         },
+         "cp_trim1": {
+          "capacitance": 0.03251972222222222,
+          "rise_capacitance": 0.032419444444444445,
+          "fall_capacitance": 0.03251972222222222
+         },
+         "pfd_dn": {
+          "capacitance": 0.026010305555555554,
+          "rise_capacitance": 0.026010305555555554,
+          "fall_capacitance": 0.02600808333333333
+         },
+         "pfd_up": {
+          "capacitance": 0.03185027777777778,
+          "rise_capacitance": 0.03181083333333334,
+          "fall_capacitance": 0.03185027777777778
+         },
+         "pll_en": {
+          "capacitance": 0.10500416666666666,
+          "rise_capacitance": 0.10384861111111111,
+          "fall_capacitance": 0.10500416666666666
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          151.33,
+          151.33,
+          151.29
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "ts": "2026-11-29T18:12:29",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:b38800cfd701410e6643005600e3d8f51be47c4b114acb59e27df7e5d3d69e78",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_models": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32"
+     },
+     "strength": 1,
+     "job": null,
+     "facts": {
+      "corners": {
+       "tt_025C_3v30": {
+        "lib": "pll_analog__tt_025C_3v30.lib",
+        "vdd": 3.3,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.03159060606060606,
+          "rise_capacitance": 0.03043030303030303,
+          "fall_capacitance": 0.03159060606060606
+         },
+         "cp_trim1": {
+          "capacitance": 0.03236,
+          "rise_capacitance": 0.03223242424242424,
+          "fall_capacitance": 0.03236
+         },
+         "pfd_dn": {
+          "capacitance": 0.026279818181818182,
+          "rise_capacitance": 0.026278272727272727,
+          "fall_capacitance": 0.026279818181818182
+         },
+         "pfd_up": {
+          "capacitance": 0.031636363636363636,
+          "rise_capacitance": 0.03156151515151515,
+          "fall_capacitance": 0.031636363636363636
+         },
+         "pll_en": {
+          "capacitance": 0.1035869696969697,
+          "rise_capacitance": 0.10241454545454545,
+          "fall_capacitance": 0.1035869696969697
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          125.68,
+          125.66,
+          125.64
+         ]
+        }
+       },
+       "ss_125C_3v00": {
+        "lib": "pll_analog__ss_125C_3v00.lib",
+        "vdd": 3.0,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031668800000000004,
+          "rise_capacitance": 0.030596166666666667,
+          "fall_capacitance": 0.031668800000000004
+         },
+         "cp_trim1": {
+          "capacitance": 0.032195966666666666,
+          "rise_capacitance": 0.03205003333333333,
+          "fall_capacitance": 0.032195966666666666
+         },
+         "pfd_dn": {
+          "capacitance": 0.026563866666666668,
+          "rise_capacitance": 0.026562099999999998,
+          "fall_capacitance": 0.026563866666666668
+         },
+         "pfd_up": {
+          "capacitance": 0.03143086666666667,
+          "rise_capacitance": 0.03130823333333334,
+          "fall_capacitance": 0.03143086666666667
+         },
+         "pll_en": {
+          "capacitance": 0.10209166666666665,
+          "rise_capacitance": 0.101038,
+          "fall_capacitance": 0.10209166666666665
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          95.71,
+          95.71,
+          95.7
+         ]
+        }
+       },
+       "ff_n40C_3v60": {
+        "lib": "pll_analog__ff_n40C_3v60.lib",
+        "vdd": 3.6,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031510555555555556,
+          "rise_capacitance": 0.030297222222222222,
+          "fall_capacitance": 0.031510555555555556
+         },
+         "cp_trim1": {
+          "capacitance": 0.03251972222222222,
+          "rise_capacitance": 0.032419444444444445,
+          "fall_capacitance": 0.03251972222222222
+         },
+         "pfd_dn": {
+          "capacitance": 0.026010305555555554,
+          "rise_capacitance": 0.026010305555555554,
+          "fall_capacitance": 0.02600808333333333
+         },
+         "pfd_up": {
+          "capacitance": 0.03185027777777778,
+          "rise_capacitance": 0.03181083333333334,
+          "fall_capacitance": 0.03185027777777778
+         },
+         "pll_en": {
+          "capacitance": 0.10500416666666666,
+          "rise_capacitance": 0.10384861111111111,
+          "fall_capacitance": 0.10500416666666666
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          151.33,
+          151.33,
+          151.29
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "ts": "2026-11-29T18:34:45",
+     "status": "pass",
+     "failing_count": 0,
+     "total": 0,
+     "inputs": {
+      "interface": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
+      "analog_netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+      "analog_sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+      "analog_spec": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
+      "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
+      "pdk_models": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
+      "pdk_liberty": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32"
+     },
+     "strength": 1,
+     "job": null,
+     "facts": {
+      "corners": {
+       "tt_025C_3v30": {
+        "lib": "pll_analog__tt_025C_3v30.lib",
+        "vdd": 3.3,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.03159060606060606,
+          "rise_capacitance": 0.03043030303030303,
+          "fall_capacitance": 0.03159060606060606
+         },
+         "cp_trim1": {
+          "capacitance": 0.03236,
+          "rise_capacitance": 0.03223242424242424,
+          "fall_capacitance": 0.03236
+         },
+         "pfd_dn": {
+          "capacitance": 0.026279818181818182,
+          "rise_capacitance": 0.026278272727272727,
+          "fall_capacitance": 0.026279818181818182
+         },
+         "pfd_up": {
+          "capacitance": 0.031636363636363636,
+          "rise_capacitance": 0.03156151515151515,
+          "fall_capacitance": 0.031636363636363636
+         },
+         "pll_en": {
+          "capacitance": 0.1035869696969697,
+          "rise_capacitance": 0.10241454545454545,
+          "fall_capacitance": 0.1035869696969697
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          125.68,
+          125.66,
+          125.64
+         ]
+        }
+       },
+       "ss_125C_3v00": {
+        "lib": "pll_analog__ss_125C_3v00.lib",
+        "vdd": 3.0,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031668800000000004,
+          "rise_capacitance": 0.030596166666666667,
+          "fall_capacitance": 0.031668800000000004
+         },
+         "cp_trim1": {
+          "capacitance": 0.032195966666666666,
+          "rise_capacitance": 0.03205003333333333,
+          "fall_capacitance": 0.032195966666666666
+         },
+         "pfd_dn": {
+          "capacitance": 0.026563866666666668,
+          "rise_capacitance": 0.026562099999999998,
+          "fall_capacitance": 0.026563866666666668
+         },
+         "pfd_up": {
+          "capacitance": 0.03143086666666667,
+          "rise_capacitance": 0.03130823333333334,
+          "fall_capacitance": 0.03143086666666667
+         },
+         "pll_en": {
+          "capacitance": 0.10209166666666665,
+          "rise_capacitance": 0.101038,
+          "fall_capacitance": 0.10209166666666665
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          95.71,
+          95.71,
+          95.7
+         ]
+        }
+       },
+       "ff_n40C_3v60": {
+        "lib": "pll_analog__ff_n40C_3v60.lib",
+        "vdd": 3.6,
+        "input_cap_pf": {
+         "cp_trim0": {
+          "capacitance": 0.031510555555555556,
+          "rise_capacitance": 0.030297222222222222,
+          "fall_capacitance": 0.031510555555555556
+         },
+         "cp_trim1": {
+          "capacitance": 0.03251972222222222,
+          "rise_capacitance": 0.032419444444444445,
+          "fall_capacitance": 0.03251972222222222
+         },
+         "pfd_dn": {
+          "capacitance": 0.026010305555555554,
+          "rise_capacitance": 0.026010305555555554,
+          "fall_capacitance": 0.02600808333333333
+         },
+         "pfd_up": {
+          "capacitance": 0.03185027777777778,
+          "rise_capacitance": 0.03181083333333334,
+          "fall_capacitance": 0.03185027777777778
+         },
+         "pll_en": {
+          "capacitance": 0.10500416666666666,
+          "rise_capacitance": 0.10384861111111111,
+          "fall_capacitance": 0.10500416666666666
+         }
+        },
+        "running_mhz_by_load": {
+         "vco_div2": [
+          151.33,
+          151.33,
+          151.29
+         ]
+        }
+       }
+      }
+     }
     }
    ]
   },
@@ -2655,7 +3340,7 @@
    "path": "interface.yaml",
    "kind": "interface",
    "sha256": "json_canonical:30657567db7c0bbe310bf2af0509b5ba7e53f0b8c203641b2504a4ca1c77fc3f",
-   "hashed": "2026-11-10T05:44:31"
+   "hashed": "2026-11-29T19:13:58"
   },
   "tb": {
    "path": "tb",
@@ -2667,55 +3352,55 @@
    "path": "digital/rtl",
    "kind": "digital_rtl",
    "sha256": "dir_text:ce8b987d727336e7b1b2b1567985a24a8a6cfbbabe67a0d4a0de2e80476907db",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "analog_netlist": {
    "path": "analog/netlist",
    "kind": "analog_netlist",
-   "sha256": "dir_text:72e7200a3c9e02cd78bdc112073ef262fb3544a58a254495026d2470c42bd773",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
+   "hashed": "2026-11-29T18:43:33"
   },
   "analog_sizing": {
    "path": "analog/sizing/sizing.yaml",
    "kind": "analog_sizing",
-   "sha256": "json_canonical:08a286fe28cea1d5117d2aa1388d5be8b26279f33d4eb29b189e9030a66e8b0e",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
+   "hashed": "2026-11-29T18:43:33"
   },
   "analog_layout": {
    "path": "analog/layout",
    "kind": "analog_layout",
-   "sha256": "dir_text:694748310b756094dbb36e66d23d1777dd45ce98ec61883ee98ec538c342f7c2",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+   "hashed": "2026-11-29T18:43:33"
   },
   "top_sdc": {
    "path": "top.sdc",
    "kind": "top_sdc",
    "sha256": null,
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "digital_sdc": {
    "path": "digital/harden/constraints.sdc",
    "kind": "digital_sdc",
    "sha256": "text_eol:ff632aa8510144e28c641f9894cb92bc00df14548edd43d30b98311a7c04baee",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "top_gds": {
    "path": "top/harden/runs/run/final/gds",
    "kind": "top_gds",
-   "sha256": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
-   "hashed": "2026-11-10T05:44:31"
+   "sha256": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+   "hashed": "2026-11-29T19:13:58"
   },
   "pdk_version": {
    "path": "${PDK_ROOT}/SOURCES",
    "kind": "pdk_version",
    "sha256": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
-   "hashed": "2026-11-10T05:44:31"
+   "hashed": "2026-11-29T19:13:58"
   },
   "pdk_models": {
    "path": "${PDK_ROOT}/libs.tech/ngspice",
    "kind": "pdk_models",
    "sha256": "dir_text:84e0f27991c27acae27ec5243fd0d1587f7bfb2655e802ed0eb92a811cf5f7f8",
-   "hashed": "2026-11-10T05:40:44"
+   "hashed": "2026-11-29T18:34:45"
   },
   "digital_side_spec": {
    "path": "digital_spec.yaml",
@@ -2733,79 +3418,79 @@
    "path": "digital/spec/spec.yaml",
    "kind": "digital_spec",
    "sha256": "json_canonical:78b4a0f063fd37769f3297d0430caafbbb18aa3a196a0e96455aef00c64a68d4",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "analog_spec": {
    "path": "analog/spec/spec.yaml",
    "kind": "analog_spec",
-   "sha256": "json_canonical:e83ce1631a319ff62b62a11b82ac06db943156d3cd5f10ddac3860926b9e644f",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
+   "hashed": "2026-11-29T18:43:33"
   },
   "macro_lib": {
    "path": "macro_lib",
    "kind": "macro_lib",
-   "sha256": "dir_text:b129fb043075d31f30cca49bb40c933ca21c17187e1430afe03ad583b2d7a34f",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "dir_text:402648f864e3b1f807b9e77583b530c86b7b1dce28e5426022991aaa7ad85ba5",
+   "hashed": "2026-11-29T18:43:33"
   },
   "pdk_liberty": {
    "path": "${PDK_ROOT}/libs.ref/gf180mcu_fd_sc_mcu7t5v0/lib",
    "kind": "pdk_liberty",
    "sha256": "dir_bytes:f09377f057ab484ec9e5a45b205c99a5de399e2bdca886531bf9eefa57783f32",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "pdk_librelane": {
    "path": "${PDK_ROOT}/libs.tech/librelane",
    "kind": "pdk_librelane",
    "sha256": "dir_text:34d9ac7321e45f53bb312360322931fa53cbee081929f4bd7047d6e84b5fdb37",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "pdk_magic": {
    "path": "${PDK_ROOT}/libs.tech/magic",
    "kind": "pdk_magic",
    "sha256": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
-   "hashed": "2026-11-10T05:44:31"
+   "hashed": "2026-11-29T19:13:58"
   },
   "pdk_klayout": {
    "path": "${PDK_ROOT}/libs.tech/klayout",
    "kind": "pdk_klayout",
    "sha256": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d",
-   "hashed": "2026-11-10T05:44:31"
+   "hashed": "2026-11-29T19:13:58"
   },
   "pdk_netgen": {
    "path": "${PDK_ROOT}/libs.tech/netgen",
    "kind": "pdk_netgen",
    "sha256": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04",
-   "hashed": "2026-11-10T05:43:35"
+   "hashed": "2026-11-29T19:02:50"
   },
   "top_spec": {
    "path": "top/spec/spec.yaml",
    "kind": "top_spec",
-   "sha256": "json_canonical:63a18759ee083459ec5890f9d3f26bfdd649586173c55fc2318ad0fc9f52244c",
-   "hashed": "2026-11-10T05:43:35"
+   "sha256": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
+   "hashed": "2026-11-29T19:02:50"
   },
   "top_macros": {
    "path": "top/macros",
    "kind": "top_macros",
-   "sha256": "dir_text:50f423f8e7a3eef8237eb7a5719731b72450412ba7b892289093bffefb089ce0",
-   "hashed": "2026-11-10T05:43:35"
+   "sha256": "dir_text:d64bd5ab9ea7864308076558c2e6c9a20a03733459fc7bcfa0750089e0dfe782",
+   "hashed": "2026-11-29T19:02:50"
   },
   "top_pnl": {
    "path": "top/harden/runs/run/final/pnl",
    "kind": "top_pnl",
-   "sha256": "dir_text:d56383669a326d4c474398f73fc2af5955abc735106c806b95ae382efeafa8b1",
-   "hashed": "2026-11-10T05:43:35"
+   "sha256": "dir_text:fb1da7534469d80015006341ce999fc5c8ce8f553619df3ecb892889f259a8a0",
+   "hashed": "2026-11-29T19:02:50"
   },
   "top_override": {
    "path": "top.override.json",
    "kind": "top_override",
-   "sha256": "json_canonical:6697759a6f0b930a4f5c4e27662b2ca6fb0920ec7ba7e6f9eba502cea04411bb",
-   "hashed": "2026-11-10T05:42:07"
+   "sha256": "json_canonical:6bf16c230b2ccb9d79b3e6fc67f5ebb4d05cd7d90a17347c29650d216ab25014",
+   "hashed": "2026-11-29T18:43:33"
   },
   "digital_override": {
    "path": "digital/harden/config.override.json",
    "kind": "digital_override",
    "sha256": "json_canonical:63af259ef061e65a95c14cfc962522bbc4dde79425aa893e1ee9aae447b2b3bf",
-   "hashed": "2026-11-10T05:42:07"
+   "hashed": "2026-11-29T18:43:33"
   },
   "digital_cdc": {
    "path": "digital/spec/cdc.yaml",
@@ -2816,8 +3501,8 @@
   "top_lef": {
    "path": "top/harden/runs/run/final/lef",
    "kind": "top_lef",
-   "sha256": "dir_text:7c30ce3d75f9941ba858c0b7eee87c7fa53f44d6c9c95f321e4d19cd8b26c539",
-   "hashed": "2026-11-10T05:44:31"
+   "sha256": "dir_text:599de5d6ace5dbe4649ee9ed4915140cf898e93de4a129fd870429579b05912c",
+   "hashed": "2026-11-29T19:13:58"
   }
  },
  "open_issues": [],
@@ -3783,6 +4468,86 @@
    "gate": "precheck",
    "status": "pass",
    "attempt": 12,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T11:45:51",
+   "event": "gate",
+   "gate": "macro_lib",
+   "status": "pass",
+   "attempt": 4,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T11:47:14",
+   "event": "gate",
+   "gate": "top_harden",
+   "status": "fail",
+   "attempt": 34,
+   "failing_count": 1
+  },
+  {
+   "ts": "2026-11-29T17:33:26",
+   "event": "gate",
+   "gate": "macro_lib",
+   "status": "pass",
+   "attempt": 5,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T17:50:25",
+   "event": "gate",
+   "gate": "top_harden",
+   "status": "fail",
+   "attempt": 35,
+   "failing_count": 1
+  },
+  {
+   "ts": "2026-11-29T18:12:29",
+   "event": "gate",
+   "gate": "macro_lib",
+   "status": "pass",
+   "attempt": 6,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T18:34:45",
+   "event": "gate",
+   "gate": "macro_lib",
+   "status": "pass",
+   "attempt": 7,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T18:43:33",
+   "event": "gate",
+   "gate": "top_harden",
+   "status": "pass",
+   "attempt": 36,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T18:48:23",
+   "event": "gate",
+   "gate": "top_drc",
+   "status": "pass",
+   "attempt": 14,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T19:02:50",
+   "event": "gate",
+   "gate": "top_lvs",
+   "status": "pass",
+   "attempt": 14,
+   "failing_count": 0
+  },
+  {
+   "ts": "2026-11-29T19:13:58",
+   "event": "gate",
+   "gate": "precheck",
+   "status": "pass",
+   "attempt": 13,
    "failing_count": 0
   }
  ]
