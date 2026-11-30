@@ -3,7 +3,7 @@
  "gate": "drc",
  "phase": "P5",
  "tool": "analog_drc",
- "input_digest": "dir_text:ff8814aff70703fc9147859c94a63064f2930435f0e2263bc927fb71a346dea4",
+ "input_digest": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
  "status": "pass",
  "criteria": {
   "fail_severities": [
@@ -37,20 +37,20 @@
    "x0": -1.1,
    "y0": -9.3,
    "x1": 120.92,
-   "y1": 256.56,
+   "y1": 289.29,
    "width": 122.02,
-   "height": 265.86
+   "height": 298.59
   },
   "footprint": null
  },
  "inputs_at_start": {
-  "layout": "dir_text:ff8814aff70703fc9147859c94a63064f2930435f0e2263bc927fb71a346dea4",
-  "spec_yaml": "json_canonical:6a0f6bc7c77a3bfd0f9599da2a4daf2acfdc0bc65b7d32ab652fe498e7b2ebdb",
+  "layout": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+  "spec_yaml": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
   "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
   "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
   "pdk_klayout": "dir_text:876da90e8aab65b830b36eca12bd720adfe8240a0952872419d9f2b4abda605d"
  },
  "strength_at_start": 0,
- "recorded_ts": "2026-11-11T08:22:29",
- "attempts": 18
+ "recorded_ts": "2026-11-29T18:37:25",
+ "attempts": 25
 }
