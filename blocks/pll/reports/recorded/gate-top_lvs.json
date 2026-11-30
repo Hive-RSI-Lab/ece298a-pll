@@ -3,7 +3,7 @@
  "gate": "top_lvs",
  "phase": "P3",
  "tool": "top_lvs",
- "input_digest": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
+ "input_digest": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
  "status": "pass",
  "criteria": {
   "fail_severities": [
@@ -24,27 +24,27 @@
   "matched": true,
   "final": "Circuits match uniquely.",
   "macro_devices_extracted": {
+   "fet": 191,
    "cap": 13,
-   "res": 22,
-   "fet": 160
+   "res": 22
   },
   "macro_devices_wanted": {
-   "fet": 99,
+   "fet": 130,
    "res": 4,
-   "cap": 2
+   "cap": 13
   },
   "report": "log/top_lvs/top_lvs.rpt"
  },
  "inputs_at_start": {
-  "top_gds": "dir_text:71e9491c9789ad2efea53dcfb53cdf1629997a228c3cffbccb2cc7cb662e5903",
-  "top_spec": "json_canonical:63a18759ee083459ec5890f9d3f26bfdd649586173c55fc2318ad0fc9f52244c",
-  "top_macros": "dir_text:50f423f8e7a3eef8237eb7a5719731b72450412ba7b892289093bffefb089ce0",
-  "top_pnl": "dir_text:d56383669a326d4c474398f73fc2af5955abc735106c806b95ae382efeafa8b1",
+  "top_gds": "dir_text:4ed99c3b90398e713dd1610c23dbece8a270c4871cc14cd5631243770681bfa6",
+  "top_spec": "json_canonical:06bd81544efed874943e93d3dae6a02fc121e6e7ff8398ccf8027ecf04373941",
+  "top_macros": "dir_text:d64bd5ab9ea7864308076558c2e6c9a20a03733459fc7bcfa0750089e0dfe782",
+  "top_pnl": "dir_text:fb1da7534469d80015006341ce999fc5c8ce8f553619df3ecb892889f259a8a0",
   "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2",
   "pdk_magic": "dir_text:bb3dc892a68f0253f6cd043a405d7983abc93e0f57633146709166d8ea0c3604",
   "pdk_netgen": "dir_text:8164f65bb7d1bef6e27af4c13b1c6ede50973cec7aec482556abb23881aceb04"
  },
  "strength_at_start": 0,
- "recorded_ts": "2026-11-10T05:43:35",
- "attempts": 13
+ "recorded_ts": "2026-11-29T19:02:50",
+ "attempts": 14
 }

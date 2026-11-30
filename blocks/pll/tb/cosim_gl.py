@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -54,7 +55,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import cosim_corners as CC  # noqa: E402
+# The engine has a lib module named cosim_corners too, and check_cosim imports it
+# by that name, so this folder's bench is loaded under a name of its own.
+_cc = importlib.util.spec_from_file_location("pll_cosim_corners", HERE / "cosim_corners.py")
+CC = importlib.util.module_from_spec(_cc)
+sys.modules[_cc.name] = CC
+_cc.loader.exec_module(CC)
 import pll_tb_common as C  # noqa: E402
 
 FINAL = C.WS / "digital" / "harden" / "runs" / "run" / "final"
