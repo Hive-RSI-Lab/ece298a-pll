@@ -33,8 +33,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import cosim_corners as CC  # noqa: E402
 import cosim_gl as GL  # noqa: E402
+CC = GL.CC  # this folder's cosim_corners.py, loaded by cosim_gl under its own name
 import pll_tb_common as C  # noqa: E402
 
 # case -> (corner, side widened, percent). Skew: 3 sigma of mc_mm_<corner>.json
