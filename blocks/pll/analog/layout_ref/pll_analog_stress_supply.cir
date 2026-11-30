@@ -15,6 +15,10 @@ C1 1 2 q='cap_nmos_03v3_b_corner*c_length*c_width*(cvar1*v(1,2)+cvar2/cvar3*(abs
 .include '{extracted}'
 .temp {temp_c}
 .option method=gear reltol=1e-3 itl4=40
+* Every source is 0 at t=0, so 0 V on every node is the operating point.
+* Without this the solver has returned a false -63.5 V on a node that has no
+* DC path at vdd = 0, depending on the extraction's node order.
+.nodeset all=0
 vdd_src vdd 0 pwl(0u 0 1u {vdd} 5u {vdd} 6u 0)
 vss_src vss 0 0
 ben pll_en 0 v=v(vdd)

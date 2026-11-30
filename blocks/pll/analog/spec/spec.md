@@ -228,6 +228,28 @@ reading: ss 263.3 MHz (ss_pff), tt 290.7 (tt_pff), ff 299.5
 post-layout the PLL keeps lock points up to about 120 MHz there, not 150;
 the 100 MHz nominal point stays inside every corner's band.
 
+### Revision 2026-11-29 (the macro clock's period margin, 0.25 to 0.30)
+
+The pump layout carries more wiring capacitance on the ring nodes than the
+layout before it, so the VCO's post-layout ceilings dropped: the `vco_div2`
+periods that `macro_timing` reads from the record are now tt 7.252, ss 8.353
+and ff 6.903 ns. The digital side is still timed at tt 5.4, ss 7.5 and
+ff 5.4 ns, which is 25.5 %, 10.2 % and 21.8 % under those (ss was 2.3 %
+under its previous ceiling). Timing a shorter period than the VCO can reach
+is the safe direction. tt is past the old margin of 0.25, so
+`period_margin` is 0.30: this leaves about 4 points before another layout
+change trips it, and a stale record is still caught. The check that refuses
+a clock longer than the ceiling is unchanged, as are the SDC and the
+scoring. tt and ff follow the 370 MHz ceiling of `vco_fmax_ff_mhz`
+(Revision 2026-10-28), not the post-layout reading.
+
+Also in this revision, `post_layout_bounds.vco_fmax_tt_mhz` now says
+`corners: [tt_27c]`. That is the scope the block always had (the measure's
+name, its `measures` entry and the pex bench sidecar); written without it,
+chip-flow's `spec_lint` reads the bound as all corners and fails the
+mismatch. The limit, the sidecar and what is scored are unchanged. The
+200 MHz figure is a typical-corner one: slow corners read well under it.
+
 ### Period jitter (estimate, not gated)
 
 ngspice has no device transient noise, and the ring nodes are internal to

@@ -121,6 +121,12 @@ SHIELD_TRK = {2: (("vdd", 3, 73.8, 86.2), ("vdd", 5, 72.0, 91.52))}
 # tie: vdd's tap stub at x 77.4 runs up to pfd_dn's track 7, so pfd_up and
 # pfd_dn each get one crossing
 SHIELD_TIE = {2: (("vdd", 77.4, (3, 5, 7)),)}
+# the bottom signal pin that stays put while its metal4 column sits outside
+# the stripe columns
+PIN_X = {"vctrl": 31.6}
+# en_b keeps channel 2's track 4, between its vdd shield tracks
+# (SHIELD_TRK), however the columns move the other nets' spans
+NET_HOLD = {"en_b": (2, 4)}
 CH_MIN_TRACKS = [8, 11, 9, 6, 11, 9, 2, 3]
 # victim/aggressor pairs that never take adjacent tracks over a shared x
 # span, in a one-sided or a shared channel (pex stress: the aggressor's edge pushed the
@@ -128,6 +134,14 @@ CH_MIN_TRACKS = [8, 11, 9, 6, 11, 9, 2, 3]
 KEEP_APART = {frozenset(p) for p in (("t1a", "dn_b"), ("up_b", "pfd_up"),
                                      ("dn_b", "pfd_dn"), ("en_b", "pfd_up"),
                                      ("en_b", "pfd_dn"))}
+
+# the two columns (x on this layout) left free of metal4 for the tile's
+# VPWR/VGND stripe pairs, with STRIPE_HALO beside each
+STRIPE_COLS = ((10.73, 37.83), (88.47, 115.57))
+STRIPE_HALO = 1.0
+# the ring's left-end risers sit left of the first column; the two gate
+# risers go further out, so the supply risers' cut arrays have room
+PORT_X = {"vbn_vco": 4.4, "vbp_vco": 3.6}
 
 # ---- sizing (um), sizing/sizing.yaml values ----------------------------
 W_BP, L_BP = 4.0, 2.0
@@ -410,6 +424,75 @@ SIG_WIDE = ("nb", "vco_out")
 SIG_CUTS = 3
 SIG_W = 0.76
 NG_STRAP_W = 0.8     # the ng strap (and its drops): 0.49 mA / 0.67 mA/um
+# em_ir places the passes above leave over main's worst flag for the same
+# net: each grows the cut array holding the cut centred at (x, y) to `want`
+# cuts (what the 0.18 mA DC limit asks for), or to as many as fit.
+EM_CUTS = (   # (x, y, cut, lower metal, upper metal, want)
+    # vdd: via1 over the PMOS rows' taps, and one via2 above them
+    (16.70, 43.95, "via1", "M1", "M2", 11),
+    (15.52, 48.94, "via1", "M1", "M2", 11),
+    (21.22, 48.94, "via1", "M1", "M2", 11),
+    (66.86, 43.95, "via1", "M1", "M2", 13),
+    (71.57, 43.94, "via1", "M1", "M2", 13),
+    (72.69, 43.94, "via1", "M1", "M2", 13),
+    (72.69, 55.37, "via2", "M2", "M3", 13),
+    # vco_out and vco_div2
+    (51.52, 1.98, "via1", "M1", "M2", 5),
+    (52.46, 1.90, "via2", "M2", "M3", 5),
+    (116.97, 1.98, "via1", "M1", "M2", 3),
+    (52.46, 0.49, "via1", "M1", "M2", 4),
+    # vss at the output inverter's source rail
+    (98.67, 0.00, "via1", "M1", "M2", 2),
+    # vbp_vco's gate straps, where em_ir charges vdd's rail current too
+    (26.58, 15.89, "via1", "M1", "M2", 2),
+    (32.18, 15.89, "via1", "M1", "M2", 2),
+)
+# em_ir wires widened the same way: (metal, x0, y0, x1, y1), same net only
+EM_WIDEN = (
+    # nb: the gate jog, 0.4 -> 0.76 tall
+    ("M1", 45.36, 1.78, 47.09, 2.54),
+    # vco_out: the output inverter's metal2 drain stub, 0.78 -> 1.36 wide
+    ("M2", 52.08, -0.23, 53.44, 2.18),
+    # nb: the middle drain pad, 0.4 -> 0.46 wide (the width em_ir reads)
+    ("M1", 46.27, -0.24, 46.73, 1.20),
+    # and the metal2 stub over it, the same width
+    ("M2", 46.27, -0.24, 46.73, 1.00),
+)
+# What the passes above can't draw, edited on the finalized (flat) cell
+# (em_flat). Metal1 to take away, then to add: vco_out's drain pad, 0.76 ->
+# 1.21 wide, the source pads beside it trimmed to 0.005 past their contacts
+# for the 0.23 space. EM_SHIFT_CT first moves those two contact columns
+# 0.01 away from the gates to make the room.
+EM_SHIFT_CT = ((51.41, -0.01), (53.29, 0.01))  # (x, dx)
+EM_SHIFT_YS = (-1.13, -0.62, -0.11, 0.40, 0.91)
+EM_TRIM = (("M1", 51.625, -0.46, 51.71, 1.22), ("M1", 53.21, -0.46, 53.295, 1.22))
+EM_ADD = (
+    ("M1", 51.855, -0.23, 53.065, 1.21),
+    # vbp_vco's gate contact, 1 -> 2 x 2: poly and metal1 under them
+    ("poly", 22.42, 15.24, 23.32, 16.07),
+    ("M1", 22.49, 15.25, 23.31, 16.08),
+    # and the same gate contact on the next strap
+    ("poly", 26.60, 15.24, 27.50, 16.07),
+    ("M1", 26.61, 15.25, 27.42, 16.08),
+)
+EM_NEW_CONTACTS = (   # lower left
+    (22.56, 15.31), (23.03, 15.31), (23.03, 15.78),
+    (27.14, 15.31), (26.67, 15.31), (26.67, 15.78),
+)
+# em_ir charges a rail's whole current to any cut array within 1 um of the
+# rail's port, whatever net the array is on. vco_out's via2 column moves
+# right, off vss's (it carries no vss current). The single vss via2 beside
+# the bypass goes: the bypass's arrays carry that join.
+EM_MOVE = ("via2", 55.33, (2.81, 3.33, 3.85), 0.09)  # x, bottoms, dx
+EM_DROP = (("via2", 63.90, 3.61),)
+# The vss via2 at (64.03, 3.74) has no room for a second cut, so a path
+# beside it: (metal1 plate x0, y0, x1, y1, stack's left edge) joins the same
+# metal2 stub's foot to the ring channel's wide metal3 through via1 + via2
+# arrays at the plate's right end.
+EM_BYPASS = ((63.83, 1.78, 67.50, 4.04, 65.90),)
+# a ring rail tap: 4 x 2 contacts (em_ir: up to 0.94 mA through one tap,
+# 7 contacts at 0.14 mA each)
+RTAP_W, RTAP_M1_W, RTAP_M1_H = 2.0, 1.8, 0.75
 SIG_SPOTS = []       # (x, y, cut, lower, upper): filled while drawing
 SIG_STUBS = []       # (x, y0, y1) metal2 stubs to widen
 
@@ -879,6 +962,206 @@ class Router:
         return c
 
 
+def rail_tap(kind):
+    """layoutlib's psub_tap/nwell_tap, RTAP_W wide with a 4 x 2 contact
+    array: its COMP is TAP tall, centred where the 1 um tap's was."""
+    import gdsfactory as gf
+
+    c = gf.Component()
+    xm, ym = TAP / 2, TAP / 2
+
+    def box(w, h, layer):
+        rect(c, xm - w / 2, ym - h / 2, xm + w / 2, ym + h / 2, layer)
+
+    box(RTAP_W, TAP, LY["comp"])
+    box(RTAP_W + 0.4, TAP + 0.4, LY["pplus" if kind == "n" else "nplus"])
+    box(RTAP_M1_W, RTAP_M1_H, M1)
+    cw, pit = 0.22, 0.22 + 0.25      # CO.1 size, CO.2a space
+    for i in range(4):
+        for j in range(2):
+            x = r5(xm + (i - 1.5) * pit - cw / 2)
+            y = r5(ym + (j - 0.5) * pit - cw / 2)
+            rect(c, x, y, x + cw, y + cw, LY["contact"])
+    return c
+
+
+def em_arrays(top):
+    """EM_WIDEN's rectangles, then EM_CUTS: grow the cut array that holds
+    each listed cut on the 0.52 um pitch, to `want` cuts or as many as fit,
+    on a pad of both metals that clears other nets' metal by 0.3 um. Cuts
+    already there stay where they are. No cut at a listed point raises."""
+    import klayout.db as kdb
+
+    dbu = top.kcl.dbu
+    mets = {"M1": M1, "M2": M2, "M3": M3}
+    sp = int(round(0.3 / dbu))
+    pit = CUT + CUT_SP
+    h, e = CUT / 2, 0.2
+
+    def box(x0, y0, x1, y1):
+        return kdb.Box(*(int(round(v / dbu)) for v in (x0, y0, x1, y1)))
+
+    def reg(m):
+        return kdb.Region(top.kdb_cell.begin_shapes_rec(
+            top.kcl.layer(*m))).merged()
+
+    for m, x0, y0, x1, y1 in EM_WIDEN:
+        r = reg(mets[m])
+        new = kdb.Region(box(x0, y0, x1, y1))
+        own = r.interacting(new)
+        # one polygon only: two would be two nets' metal shorted here
+        if own.count() != 1 or (r - own) & new.sized(sp - 1):
+            raise layoutlib.LayoutError(f"no room to widen at {m} {x0},{y0}")
+        # the new metal must join one net's metal: check by LVS
+        rect(top, x0, y0, x1, y1, mets[m])
+    for x0, y0, x1, y1, xs in EM_BYPASS:
+        for m, left in ((M1, x0), (M2, xs), (M3, xs)):
+            r = reg(m)
+            new = box(left, y0, x1, y1)
+            own = r.interacting(kdb.Region(box(x1 - 0.3, y0, x1, y1)
+                                           if m != M1 else new))
+            if own.count() > 1:
+                raise layoutlib.LayoutError(f"bypass touches 2 shapes on {m}")
+            if (r - own) & kdb.Region(new).sized(sp - 1):
+                raise layoutlib.LayoutError(f"no room for the bypass at {m}")
+        rect(top, x0, y0, x1, y1, M1)
+        for cut, lo, hi in (("via1", M1, M2), ("via2", M2, M3)):
+            n = via_array(top, xs, y0, x1, y1, cut, lo, hi)
+            print(f"em_arrays: bypass {cut}: {n} cuts")
+    for x, y, cut, lo, hi, want in EM_CUTS:
+        lo, hi = mets[lo], mets[hi]
+        rc = reg(LY[cut])
+        near = [p.bbox() for p in rc.each()
+                if abs(p.bbox().center().x * dbu - x) < 0.05
+                and abs(p.bbox().center().y * dbu - y) < 0.05]
+        if not near:
+            raise layoutlib.LayoutError(f"no {cut} cut at ({x}, {y})")
+        ax, ay = (v * dbu for v in (near[0].center().x, near[0].center().y))
+        dot = kdb.Region(box(ax - 0.01, ay - 0.01, ax + 0.01, ay + 0.01))
+        layers = [(m, reg(m)) for m in (lo, hi)]
+        own = {m: r.interacting(dot) for m, r in layers}
+        cuts = [p.bbox() for p in rc.each()]
+        best = None
+        for nx in range(1, 9):
+            for ny in range(1, 9):
+                if nx * ny > want + 4:
+                    continue
+                for sx in range(nx):
+                    for sy in range(ny):
+                        x0, y0 = ax - sx * pit, ay - sy * pit
+                        land = kdb.Region(box(
+                            x0 - e, y0 - e, x0 + (nx - 1) * pit + e,
+                            y0 + (ny - 1) * pit + e))
+                        if any((r - own[m]) & land.sized(sp - 1)
+                               for m, r in layers):
+                            continue
+                        add, total = [], 0
+                        for i in range(nx):
+                            for j in range(ny):
+                                px, py = r5(x0 + i * pit), r5(y0 + j * pit)
+                                c = box(px - h, py - h, px + h, py + h)
+                                if any(abs(q.left - c.left) <= 2 and
+                                       abs(q.bottom - c.bottom) <= 2
+                                       for q in cuts):
+                                    total += 1
+                                    continue
+                                g = c.enlarged(int(round(CUT_SP / dbu)) - 1)
+                                if any(g.overlaps(q) for q in cuts):
+                                    continue
+                                add.append((px, py))
+                                total += 1
+                        area = sum((land - own[m]).area() for m, _ in layers)
+                        key = (min(total, want), -area)
+                        if best is None or key > best[0]:
+                            best = (key, total, add, land.bbox())
+        _key, total, add, lb = best
+        for m, _r in layers:
+            rect(top, lb.left * dbu, lb.bottom * dbu, lb.right * dbu,
+                 lb.top * dbu, m)
+        for px, py in add:
+            rect(top, px - h, py - h, px + h, py + h, LY[cut])
+        print(f"em_arrays: {cut} at ({x}, {y}): {total} of {want} cuts")
+
+
+# vco_div2's driver drain: draw_fet gives its pad 2 contacts, em_ir asks for
+# 3 (0.41 mA at 0.14 mA each). (x0, the pad's two cuts' bottoms, the three
+# new cuts' bottoms); the pad's metal1 is raised to cover the top one.
+EM_CONTACTS = (117.80, (0.385, 0.895), (0.09, 0.56, 1.03))
+
+
+def em_contacts(comp):
+    """Swap the EM_CONTACTS pad's two contacts for three, on the finalized
+    (flat) cell: draw_fet places contacts itself and a third doesn't fit
+    beside its two. A pad that isn't there raises."""
+    import klayout.db as kdb
+
+    dbu = comp.kcl.dbu
+    x, old, new = EM_CONTACTS
+    cw = 0.22
+    sh = comp.kdb_cell.shapes(comp.kcl.layer(*LY["contact"]))
+    want = {(round(x / dbu), round(y / dbu)) for y in old}
+    gone = [q for q in sh.each()
+            if (q.bbox().left, q.bbox().bottom) in want]
+    if len(gone) != len(old):
+        raise layoutlib.LayoutError(f"EM_CONTACTS: no cuts at x={x}")
+    for q in gone:
+        sh.erase(q)
+    for y in new:
+        rect(comp, x, y, x + cw, y + cw, LY["contact"])
+    rect(comp, x - 0.08, new[0] - 0.06, x + cw + 0.08, new[-1] + cw + 0.06, M1)
+
+
+def em_flat(comp):
+    """EM_SHIFT_CT, EM_TRIM, EM_ADD, EM_NEW_CONTACTS, EM_MOVE and EM_DROP on the
+    finalized (flat) cell. A cut or metal that isn't there raises."""
+    import klayout.db as kdb
+
+    dbu = comp.kcl.dbu
+    lys = {"M1": M1, "poly": LY["poly2"]}
+
+    def shapes(m):
+        return comp.kdb_cell.shapes(comp.kcl.layer(*m))
+
+    def cut_at(sh, x, y):
+        at = (round(x / dbu), round(y / dbu))
+        hit = [q for q in sh.each() if not q.is_text()
+               and (q.bbox().left, q.bbox().bottom) == at]
+        if len(hit) != 1:
+            raise layoutlib.LayoutError(f"em_flat: no one cut at ({x}, {y})")
+        return hit[0]
+
+    cw = 0.22
+    sh = shapes(LY["contact"])
+    for x, dx in EM_SHIFT_CT:
+        for y in EM_SHIFT_YS:
+            sh.erase(cut_at(sh, x, y))
+            rect(comp, x + dx, y, x + dx + cw, y + cw, LY["contact"])
+    for m, x0, y0, x1, y1 in EM_TRIM:
+        sh = shapes(lys[m])
+        cut = kdb.Region(kdb.Box(*(round(v / dbu) for v in (x0, y0, x1, y1))))
+        hit = [q for q in sh.each() if not q.is_text()
+               and not (kdb.Region(q.polygon) & cut).is_empty()]
+        if not hit:
+            raise layoutlib.LayoutError(f"em_flat: nothing to trim at {x0}")
+        for q in hit:
+            left = kdb.Region(q.polygon) - cut
+            sh.erase(q)
+            sh.insert(left)
+    for m, x0, y0, x1, y1 in EM_ADD:
+        rect(comp, x0, y0, x1, y1, lys[m])
+    for x, y in EM_NEW_CONTACTS:
+        rect(comp, x, y, x + cw, y + cw, LY["contact"])
+    cut, x, ys, dx = EM_MOVE
+    sh = shapes(LY[cut])
+    for y in ys:
+        sh.erase(cut_at(sh, x, y))
+    for y in ys:
+        rect(comp, x + dx, y, x + dx + 0.26, y + 0.26, LY[cut])
+    for cut, x, y in EM_DROP:
+        sh = shapes(LY[cut])
+        sh.erase(cut_at(sh, x, y))
+
+
 def fet_cell(draw_fet, kind, w, l):
     fn = draw_fet.draw_nfet if kind == "n" else draw_fet.draw_pfet
     return fn(l_gate=l, w_gate=w, gate_con_pos="top")
@@ -1234,7 +1517,7 @@ def ring_half(top, draw_fet, kind, cols, used):
              max(xs) + TRK_W / 2, STRAP_Y + TRK_W / 2, M2)
     x0 = min(c[0] for c in cols) - 3.0
     rect(top, x0, rail_y[0], xmax + 1.0, rail_y[1], M1)
-    tap = layoutlib.psub_tap(TAP) if kind == "n" else layoutlib.nwell_tap(TAP)
+    tap = rail_tap(kind)
     xt = x0 + 0.4
     while xt + TAP <= xmax + 1.0:
         top.add_ref(tap).move((r5(xt), r5(s_bot + RTAP_Y)))
@@ -1443,7 +1726,7 @@ def plan(chan_terms, x_rows, keepouts, ports):
             while ft >= len(used):
                 used.append([])
             used[ft].append((fa + 1e-6, fb - 1e-6, sn))
-        for net, (c, t) in PIN_HOLD.items():
+        for net, (c, t) in list(PIN_HOLD.items()) + list(NET_HOLD.items()):
             if c == ci:
                 put(net, t)
         for net in sorted(iv, key=lambda n: (iv[n][0], n)):
@@ -1609,13 +1892,17 @@ def generate():
                 f"{dev}: {used.get(dev, 0)} units placed, {nu} wanted")
     nch = len(rows1)
     x_rows = max(r[3] for r in rows1)
-    keepouts, ports = [], []
+    # the tile's power-stripe columns cross the macro: no metal4 in them
+    # (a channel span of -1..nch covers every column, pin feet included)
+    keepouts = [(-1, nch, a - STRIPE_HALO - TRK_W / 2,
+                 b + STRIPE_HALO + TRK_W / 2) for a, b in STRIPE_COLS]
+    ports = []
     # ring rails: a metal4 riser from each rail's left end up to the
     # first channel above the block that carries the same supply
     for net, rx, _ry, _lay in ring_rails:
         ci = min(c for c in range(ring_ri + 1, nch)
                  if any(t[0] == net for t in rows1[c][0]))
-        ports.append((f"ring.{net}", net, ci, rx, ring_ri))
+        ports.append((f"ring.{net}", net, ci, PORT_X.get(net, rx), ring_ri))
     trunks, port_x, tracks, ntracks, x_right = plan(
         [r[0] for r in rows1], x_rows, keepouts, ports)
 
@@ -1624,6 +1911,11 @@ def generate():
             print("channel", ci, ROWS[ci][0], ntracks[ci],
                   sorted((t, n, round(a, 1), round(b, 1)) for n, (t, a, b)
                          in tr.items()), file=sys.stderr)
+    if os.environ.get("PLL_LAYOUT_DEBUG"):
+        for n, t in sorted(trunks.items(), key=lambda kv: kv[1][0]):
+            print("trunk", n, t, file=sys.stderr)
+        for k, v in port_x.items():
+            print("port", k, v, file=sys.stderr)
     # ---- pass 2: draw ----
     # the sizing passes above drew rings into scratch cells: their spots
     # are not on this layout
@@ -1754,8 +2046,18 @@ def generate():
                              y_bot - TRK_W / 2 + SUP_FOOT_H))
             else:
                 via(top, x, y_bot, "via3", M3, M4)
-                via(top, x, y_bot, "via2", M2, M3)
-            labels.append((net, x, y_bot, LY["metal2_label"]))
+                px = PIN_X.get(net, x)
+                if px != x:
+                    # the column moved, the pin stays: a metal3 jog at
+                    # the foot
+                    rect(top, min(px, x) - TRK_W / 2, y_bot - TRK_W / 2,
+                         max(px, x) + TRK_W / 2, y_bot + TRK_W / 2, M3)
+                    NG.append((net, 'M3', -1, min(px, x) - TRK_W / 2,
+                               y_bot - TRK_W / 2, max(px, x) + TRK_W / 2,
+                               y_bot + TRK_W / 2))
+                via(top, px, y_bot, "via2", M2, M3)
+            labels.append((net, x if net in SUP_NETS else PIN_X.get(net, x),
+                           y_bot, LY["metal2_label"]))
     rail_straps = []
     if os.environ.get('NGOUT'):
         import json as _j
@@ -1817,8 +2119,12 @@ def generate():
     widen_supply_stacks(top, stacks)
     strap_ring_rails(top, rail_straps, feet)
     sig_em_arrays(top, SIG_STUBS, SIG_SPOTS)
+    em_arrays(top)
     fill_m3_notches(top)
-    return layoutlib.finalize(top, CELL, labels)
+    comp = layoutlib.finalize(top, CELL, labels)
+    em_contacts(comp)
+    em_flat(comp)
+    return comp
 
 
 if __name__ == "__main__":
