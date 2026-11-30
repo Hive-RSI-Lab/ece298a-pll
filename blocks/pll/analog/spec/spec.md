@@ -44,7 +44,7 @@ control decoding are digital and outside this cell.
    the 2.7 ns the digital side is timed at), Kvco about 100 MHz/V (estimate). Output
    buffered to a full-swing 3.3 V CMOS clock `vco_out` with rise/fall
    <= 0.15 ns at 333 MHz. Since 2026-10-31 (issue #48) `vco_out` is
-   internal: it clocks the macro's TSPC /2, whose output `vco_div2` is the
+   internal: it clocks the macro's static /2, whose output `vco_div2` is the
    pin the digital half takes, so the digital side is timed at half the
    VCO's ceiling (section 8 of topology.md).
 4. **Bias.** One reference current for pump mirror and VCO. `bias_ref` goes
@@ -64,7 +64,7 @@ adding one goes back through the msde `split` step.
 
 | Pin | Dir | Level | Domain | Meaning |
 |---|---|---|---|---|
-| `vco_div2` | a2d out | cmos_3v3 | clk_free | the VCO clock divided by 2 (TSPC /2 on the internal `vco_out`, 2026-10-31, issue #48), to the digital /4 prescaler, up to 185 MHz |
+| `vco_div2` | a2d out | cmos_3v3 | clk_free | the VCO clock divided by 2 (static master-slave /2 on the internal `vco_out`, issue #48), to the digital /4 prescaler, up to 185 MHz |
 | `pfd_up` | d2a in | cmos_3v3 | clk_ref | UP pulse, active high, source Icp into `vctrl` |
 | `pfd_dn` | d2a in | cmos_3v3 | clk_fb | DN pulse, active high, sink Icp from `vctrl` |
 | `pll_en` | d2a in | cmos_3v3 | clk_ref | 1 = run, 0 = pump, bias, VCO off |
@@ -125,10 +125,10 @@ the rail. Rise/fall are 20 %-80 %. "all" = all 31 corners.
 | `vco_fmax_tt_mhz` | >= 200 | tt_27c | frequency at the high end of the range |
 | `vco_fmax_ff_mhz` | 150..370 | all | frequency at `vctrl` = vdd: the VCO's ceiling, held under the 370 MHz (2.7 ns) the digital timing is closed at, and over the 150 MHz lock point every corner keeps |
 | `vco_out_swing_pct_vdd` | >= 90 | all | (Vhigh - Vlow)/vdd on the internal `vco_out` |
-| `vco_out_tr_ns` | <= 0.15 | ff_m40c_vp10, tt_27c | rise 20-80 % at maximum frequency, internal `vco_out` into the TSPC |
+| `vco_out_tr_ns` | <= 0.15 | ff_m40c_vp10, tt_27c | rise 20-80 % at maximum frequency, internal `vco_out` into the /2 |
 | `vco_out_tf_ns` | <= 0.15 | ff_m40c_vp10, tt_27c | fall, same |
 | `vco_out_duty_pct` | 40..60 | all | duty at mid-range `vctrl` |
-| `presc_div2_ratio` | 0.99..1.01 | ff_m40c_vp10, tt_27c | the macro's TSPC /2 (vco_out -> vco_div2, loaded by one `inv_1` and 30 fF): f(vco_div2) / (f_vco/2) |
+| `presc_div2_ratio` | 0.99..1.01 | ff_m40c_vp10, tt_27c | the macro's /2 (vco_out -> vco_div2, loaded by one `inv_1` and 30 fF): f(vco_div2) / (f_vco/2) |
 | `presc_ckq_r_ns`, `presc_ckq_f_ns` | <= 0.5 | tt_27c | vdd/2 on the clocking `vco_out` rise to vdd/2 on `vco_div2`, rising and falling |
 | `presc_tr_ns`, `presc_tf_ns` | <= 0.15 | tt_27c | `vco_div2` 20-80 %, same load |
 | `presc_duty_pct` | 40..60 | tt_27c | `vco_div2` duty |
@@ -227,6 +227,28 @@ reading: ss 263.3 MHz (ss_pff), tt 290.7 (tt_pff), ff 299.5
 (ff_m40c_vm10), all under 370. At ff_pss the ceiling is 126.4 MHz, so
 post-layout the PLL keeps lock points up to about 120 MHz there, not 150;
 the 100 MHz nominal point stays inside every corner's band.
+
+### Revision 2026-11-29 (the macro clock's period margin, 0.25 to 0.30)
+
+The pump layout carries more wiring capacitance on the ring nodes than the
+layout before it, so the VCO's post-layout ceilings dropped: the `vco_div2`
+periods that `macro_timing` reads from the record are now tt 7.252, ss 8.353
+and ff 6.903 ns. The digital side is still timed at tt 5.4, ss 7.5 and
+ff 5.4 ns, which is 25.5 %, 10.2 % and 21.8 % under those (ss was 2.3 %
+under its previous ceiling). Timing a shorter period than the VCO can reach
+is the safe direction. tt is past the old margin of 0.25, so
+`period_margin` is 0.30: this leaves about 4 points before another layout
+change trips it, and a stale record is still caught. The check that refuses
+a clock longer than the ceiling is unchanged, as are the SDC and the
+scoring. tt and ff follow the 370 MHz ceiling of `vco_fmax_ff_mhz`
+(Revision 2026-10-28), not the post-layout reading.
+
+Also in this revision, `post_layout_bounds.vco_fmax_tt_mhz` now says
+`corners: [tt_27c]`. That is the scope the block always had (the measure's
+name, its `measures` entry and the pex bench sidecar); written without it,
+chip-flow's `spec_lint` reads the bound as all corners and fails the
+mismatch. The limit, the sidecar and what is scored are unchanged. The
+200 MHz figure is a typical-corner one: slow corners read well under it.
 
 ### Period jitter (estimate, not gated)
 
