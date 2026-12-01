@@ -63,12 +63,12 @@
  ],
  "inputs_at_start": {
   "netlist": "dir_text:ba7b88937becba5ab10e589109ea5289e0221f34720bc98d7518f39026afcba5",
-  "layout": "dir_text:6a7a7abf27b10637f6a6c6eddf181e4b43a4bbabe369882378c34ffdcc32e8fe",
+  "layout": "dir_text:a5d6529ee6efa71b976dfffaf8359e8976d3bc5cca4c0a26262b55518d89b66d",
   "sizing": "json_canonical:fc13250c135bbe84a96f74a8a6232fe8844ce16557a7f90ddec70b23e28d6582",
   "spec_yaml": "json_canonical:e998517083b715903bceeb49553d4568d0c832441744c0a73deb4be79ab6b744",
   "pdk_version": "text_eol:ee54c0e187106d2fbaa73699eb7e3089aadba8c9b9d587458e8feac0942b2dd2"
  },
  "strength_at_start": 0,
- "recorded_ts": "2026-11-30T14:51:01",
- "attempts": 6
+ "recorded_ts": "2026-12-01T12:48:59",
+ "attempts": 8
 }

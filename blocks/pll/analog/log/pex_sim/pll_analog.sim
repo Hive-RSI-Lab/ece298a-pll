@@ -225,62 +225,62 @@ x mf vss vss vss d=97600,1844 l=200 w=800 x=15494 y=-499 nfet_03v3
 x r5 a_6394_0 r1 vss s=36600,844 d=15600,404 l=56 w=300 x=6516 y=0 nfet_03v3
 x clkb mf m1 vdd s=26000,660 d=26000,660 l=56 w=200 x=17540 y=2036 pfet_03v3
 x pll_en vdd a_6390_2036 vdd s=26000,660 d=26000,660 l=56 w=200 x=7204 y=2036 pfet_03v3
-C en_b pll_en 4.1
-C vdd pfd_up 3.1
-C vdd cp_trim1 5.1
-C va vbp 4.3
-C t1a vbp 4.6
-C up_s vcp_p 4.5
-C vdd vref 3.6
-C vdd vctrl 5.2
-C vdd vbh 5.0
-C vdump vdd 4.9
-C vref vcl 5.3
-C vst en_b 2.1
-C vdd vcp_n 8.9
-C vdd vco_out 2.0
-C vdd t2 7.4
-C vdd vbp_vco 8.8
-C vdd t1b 5.5
-C vdd vcp_p 21.2
-C cp_trim0 t1b 2.3
-C vdd vbp 43.4
-C vs vcl 2.7
-C vbl vctrl 3.2
-C vdd vbt 15.6
-C vdump vbl 2.7
-C en_b vbp 4.0
-C pll_en vbp_vco 3.0
-C vdd va 3.6
-C en_b va 4.2
-C vdd t1a 4.7
-C t2 cp_trim1 4.2
-C vbl vbt 2.4
 C cp_trim1 t1b 2.3
-C vref vctrl 2.7
-C cp_trim0 t1a 2.2
-C vdd up_s 6.6
-C va pll_en 4.1
-C pll_en dn_b 3.2
-C vdump vctrl 7.8
-C vdump vbh 2.1
-C vbp_vco vnt 2.6
-C vbn_vco vctrl 4.5
-C t2 vcp_n 2.6
-C vcp_n vcp_p 3.5
-C vbn_vco vbp_vco 3.6
+C cp_trim1 vdd 5.1
+C pll_en va 4.1
+C en_b pll_en 4.1
 C dn_s vcp_n 2.5
-C cp_trim0 vdd 5.8
-C vbp vcp_n 11.7
-C vdd en_b 5.8
-C vdump vbt 2.5
-C vref dn_b 3.2
-C t2 vbp 5.0
-C s1 ck 2.1
-C vfilt vctrl 8.2
+C pfd_up vdd 3.1
+C vctrl vdd 5.2
+C vbp_vco pll_en 3.0
+C vctrl vdump 7.8
+C dn_b pll_en 3.2
+C t1b vdd 5.5
+C vcp_p vdd 21.2
+C vctrl vfilt 8.2
 C vbp t1b 3.5
-C vdd pll_en 10.1
+C vctrl vbn_vco 4.5
+C vbp vdd 43.4
+C vnt vbp_vco 2.6
+C vdump vdd 4.9
+C va vdd 3.6
+C en_b vdd 5.8
+C vbt vdd 15.6
+C vbp va 4.3
+C vcp_n t2 2.6
+C vbp en_b 4.0
+C vctrl vref 2.7
+C vbp_vco vdd 9.3
 C vbp vbt 9.1
+C en_b va 4.2
+C vbt vdump 2.5
+C t2 cp_trim1 4.2
+C vcp_p up_s 4.5
+C up_s vdd 6.6
+C vs vcl 2.7
+C vref vdd 3.6
+C vctrl vbl 3.2
+C vco_out vdd 2.0
+C vbn_vco vbp_vco 3.6
+C cp_trim0 t1a 2.2
+C vbh vdd 5.0
+C s1 ck 2.1
+C vdump vbh 2.1
+C t2 vdd 7.4
+C vbl vdump 2.7
+C vbp t2 5.0
+C vref vcl 5.3
+C dn_b vref 3.2
+C vbt vbl 2.4
+C vcp_n vcp_p 3.5
+C vcp_n vdd 8.9
+C t1a vdd 4.7
+C cp_trim0 t1b 2.3
+C cp_trim0 vdd 5.8
+C vst en_b 2.1
+C pll_en vdd 10.1
+C vbp t1a 4.6
+C vbp vcp_n 11.7
 R vco_div2 63
 C bias_ref0 6.0
 R bias_ref 76
@@ -296,8 +296,8 @@ C cp_trim10 4.8
 R cp_trim1 306
 C vctrl0 28.8
 R vctrl 361
-C vdd0 1049.2
-R vdd 24781
+C vdd0 1049.3
+R vdd 24791
 R vss 189604
 R a_19434_n100 59
 R a_9070_n100 98
@@ -345,7 +345,7 @@ R vbh 382
 C vbl0 7.1
 R vbl 466
 C vbp_vco0 5.0
-R vbp_vco 1778
+R vbp_vco 1831
 R a_15600_12162 12810
 R a_15000_12030 46
 R a_15000_12162 12810
