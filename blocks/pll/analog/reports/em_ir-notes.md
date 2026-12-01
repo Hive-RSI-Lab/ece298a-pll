@@ -19,9 +19,20 @@ The record of what is still flagged on this layout is
 The bounds per corner are in `em_ir-bounds-tran.json` and
 `em_ir-bounds-op.json` (mA).
 
-For a follow-up layout: a second via at (0.37, 43.82), and the `vbp_vco`
-contact at (15.94, 15.78), bounded at 0.141 to 0.152 mA against the 0.14 mA
-limit.
+The two follow-ups #68 listed are in this layout:
 
-It refers to the analog GDS with sha256 starting `4059427c`. If the layout
+- the n-well tap at (0.37, 43.82) has a 2x7 via1 array, and its flag is gone;
+- every `vbp_vco` gate head on the y 15.78 row has two contacts, and the
+  flag at (15.94, 15.78) is gone.
+
+The 1.54 mA (ff_125c) charge that #68 listed against (15.94, 15.78) now
+shows on the single contact at (98.81, 30.25), a `vbn_vco` poly gate head
+that carries no DC current; the check names it with `vdd` current. The
+charge comes from 64 vdd cut segments that the extraction places under the
+vdd M1 plate (x 37 to 94 um) with no drawn cut within 1 um. The check
+charges them to the nearest array with the fewest cuts, so adding a cut
+moves the charge to the next single cut rather than removing it
+(hive-chip-flow#621).
+
+It refers to the analog GDS with sha256 starting `3017500c`. If the layout
 changes, the issue no longer describes it.

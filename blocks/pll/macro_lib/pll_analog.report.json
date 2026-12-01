@@ -4,7 +4,7 @@
  "includes_sha256": {
   "moscap.spice": "c7a5205a0764cfac94e4ec59c16341f21896397c2bc59407f226b37ca9aa328f"
  },
- "extracted_sha256": "238124651ee883561a39c1e0358443fa62d3b1f22a5f35f9e0b7b86f6b5cfa73",
+ "extracted_sha256": "ea46f724b2979d795709b85f034a7dc517c5b73d62b18478c1b9fe1504a21608",
  "netlist_kind": "extracted",
  "slews_ns": [
   0.1,
@@ -31,9 +31,9 @@
      "fall_capacitance": 0.03236
     },
     "pfd_dn": {
-     "capacitance": 0.026279818181818182,
+     "capacitance": 0.026279757575757578,
      "rise_capacitance": 0.026278272727272727,
-     "fall_capacitance": 0.026279818181818182
+     "fall_capacitance": 0.026279757575757578
     },
     "pfd_up": {
      "capacitance": 0.031636363636363636,
@@ -41,16 +41,16 @@
      "fall_capacitance": 0.031636363636363636
     },
     "pll_en": {
-     "capacitance": 0.1035869696969697,
-     "rise_capacitance": 0.10241454545454545,
-     "fall_capacitance": 0.1035869696969697
+     "capacitance": 0.10358636363636364,
+     "rise_capacitance": 0.1024148484848485,
+     "fall_capacitance": 0.10358636363636364
     }
    },
    "running_mhz_by_load": {
     "vco_div2": [
      125.68,
      125.66,
-     125.64
+     125.66
     ]
    }
   },
@@ -59,36 +59,36 @@
    "vdd": 3.0,
    "input_cap_pf": {
     "cp_trim0": {
-     "capacitance": 0.031668800000000004,
-     "rise_capacitance": 0.030596166666666667,
-     "fall_capacitance": 0.031668800000000004
+     "capacitance": 0.0316691,
+     "rise_capacitance": 0.030597700000000002,
+     "fall_capacitance": 0.0316691
     },
     "cp_trim1": {
-     "capacitance": 0.032195966666666666,
-     "rise_capacitance": 0.03205003333333333,
-     "fall_capacitance": 0.032195966666666666
+     "capacitance": 0.032196166666666665,
+     "rise_capacitance": 0.032051500000000004,
+     "fall_capacitance": 0.032196166666666665
     },
     "pfd_dn": {
-     "capacitance": 0.026563866666666668,
-     "rise_capacitance": 0.026562099999999998,
-     "fall_capacitance": 0.026563866666666668
+     "capacitance": 0.026565066666666665,
+     "rise_capacitance": 0.026564366666666665,
+     "fall_capacitance": 0.026565066666666665
     },
     "pfd_up": {
-     "capacitance": 0.03143086666666667,
-     "rise_capacitance": 0.03130823333333334,
-     "fall_capacitance": 0.03143086666666667
+     "capacitance": 0.0314307,
+     "rise_capacitance": 0.031312266666666665,
+     "fall_capacitance": 0.0314307
     },
     "pll_en": {
-     "capacitance": 0.10209166666666665,
-     "rise_capacitance": 0.101038,
-     "fall_capacitance": 0.10209166666666665
+     "capacitance": 0.10208799999999998,
+     "rise_capacitance": 0.101036,
+     "fall_capacitance": 0.10208799999999998
     }
    },
    "running_mhz_by_load": {
     "vco_div2": [
-     95.71,
-     95.71,
-     95.7
+     95.72,
+     95.72,
+     95.71
     ]
    }
   },
@@ -117,15 +117,15 @@
      "fall_capacitance": 0.03185027777777778
     },
     "pll_en": {
-     "capacitance": 0.10500416666666666,
-     "rise_capacitance": 0.10384861111111111,
-     "fall_capacitance": 0.10500416666666666
+     "capacitance": 0.10500472222222222,
+     "rise_capacitance": 0.10384916666666667,
+     "fall_capacitance": 0.10500472222222222
     }
    },
    "running_mhz_by_load": {
     "vco_div2": [
-     151.33,
-     151.33,
+     151.35,
+     151.35,
      151.29
     ]
    }

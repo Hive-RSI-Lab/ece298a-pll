@@ -474,11 +474,38 @@ EM_ADD = (
     # and the same gate contact on the next strap
     ("poly", 26.60, 15.24, 27.50, 16.07),
     ("M1", 26.61, 15.25, 27.42, 16.08),
+    # vbp_vco's other gate heads, each with one contact (issue #68: a bound
+    # of 0.141 mA at the operating point, 0.152 transient, over 0.14 for one
+    # cut; doubling only the flagged head moved the flag to the next single
+    # one): every single-contact head on vbp_vco's gate row, the poly
+    # head 0.47 lower for a second contact under the first
+    ("poly", 15.80, 15.24, 16.30, 15.70),
+    ("poly", 16.82, 15.24, 17.32, 15.70),
+    ("M1", 15.87, 15.25, 17.25, 15.80),
+    ("poly", 21.40, 15.24, 21.90, 15.70),
+    ("M1", 21.47, 15.25, 21.83, 15.80),
+    ("poly", 28.02, 15.24, 28.52, 15.70),
+    ("M1", 28.09, 15.25, 28.45, 15.80),
+    ("poly", 32.60, 15.24, 33.10, 15.70),
+    ("poly", 33.62, 15.24, 34.12, 15.70),
+    ("M1", 32.67, 15.25, 34.05, 15.80),
+    ("poly", 40.38, 15.24, 40.88, 15.70),
+    ("poly", 41.40, 15.24, 41.90, 15.70),
+    ("M1", 40.45, 15.25, 41.83, 15.80),
 )
 EM_NEW_CONTACTS = (   # lower left
     (22.56, 15.31), (23.03, 15.31), (23.03, 15.78),
     (27.14, 15.31), (26.67, 15.31), (26.67, 15.78),
+    (15.94, 15.31), (16.96, 15.31), (21.54, 15.31), (28.16, 15.31),
+    (32.74, 15.31), (33.76, 15.31), (40.52, 15.31), (41.54, 15.31),
 )
+# The vdd n-well tap at the left end of the PMOS row at y 43.45 (issue #68):
+# em_ir bounds its current at 0.487 mA mean, 0.563 rms (every vdd-bulk
+# PFET's junction and gate charge through this one tap), over one via1
+# (0.18) and one contact (0.14). Its COMP grows from 1 to 4 um tall: 8
+# contacts in its column and its one via1 replaced by 2 x 7. (x0, y0, x1,
+# new top, the via1 cut's lower left)
+EM_TAP = (0.0, 43.45, 1.0, 47.45, (0.37, 43.82))
 # em_ir charges a rail's whole current to any cut array within 1 um of the
 # rail's port, whatever net the array is on. vco_out's via2 column moves
 # right, off vss's (it carries no vss current). The single vss via2 beside
@@ -1112,7 +1139,7 @@ def em_contacts(comp):
 
 
 def em_flat(comp):
-    """EM_SHIFT_CT, EM_TRIM, EM_ADD, EM_NEW_CONTACTS, EM_MOVE and EM_DROP on the
+    """EM_SHIFT_CT, EM_TRIM, EM_ADD, EM_NEW_CONTACTS, EM_TAP, EM_MOVE and EM_DROP on the
     finalized (flat) cell. A cut or metal that isn't there raises."""
     import klayout.db as kdb
 
@@ -1151,6 +1178,23 @@ def em_flat(comp):
         rect(comp, x0, y0, x1, y1, lys[m])
     for x, y in EM_NEW_CONTACTS:
         rect(comp, x, y, x + cw, y + cw, LY["contact"])
+    x0, y0, x1, yt, (vx, vy) = EM_TAP
+    sh = shapes(LY["comp"])
+    sh.erase(cut_at(sh, x0, y0))
+    sh = shapes(LY["via1"])
+    sh.erase(cut_at(sh, vx, vy))
+    rect(comp, x0, y0, x1, yt, LY["comp"])
+    rect(comp, x0 - 0.2, y0 - 0.2, x1 + 0.2, yt + 0.2, LY["nplus"])
+    rect(comp, x0 - 0.01, y0 + 0.2, x1 + 0.01, yt, M1)
+    rect(comp, x0 - 0.01, y0 + 0.2, x1 + 0.01, yt, M2)
+    cx = r5((x0 + x1 - cw) / 2)
+    for k in range(1, 8):
+        y = r5(y0 + 0.39 + 0.47 * k)
+        rect(comp, cx, y, cx + cw, y + cw, LY["contact"])
+    for vxk in (x0 + 0.11, x0 + 0.63):
+        for k in range(7):
+            y = r5(vy + 0.52 * k)
+            rect(comp, vxk, y, vxk + 0.26, y + 0.26, LY["via1"])
     cut, x, ys, dx = EM_MOVE
     sh = shapes(LY[cut])
     for y in ys:
