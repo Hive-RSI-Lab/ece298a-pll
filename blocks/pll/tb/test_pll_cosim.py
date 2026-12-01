@@ -18,6 +18,12 @@ another corner and cell netlist: a json {"corner", "vdd", "netlist",
 .temp, the extracted netlist) and whose vdd drives the pins and the cell;
 its measures go to "out", never to cosim_measures.json.
 
+COSIM_SETUP (the engine's corner co-sim, check_cosim.py) moves it the same
+way: the bench builds its lines from that setup's fields with model_lines()
+(the engine's own lines lack the charge-form MOS caps), syncs at 0.25 ns,
+and writes cosimlib.corner_evidence() (cosim_corner, cosim_netlist) into the
+measures so the engine can see the corner was applied.
+
 Measures (reports/cosim_measures.json, written before any assertion), with
 bounds from the specs (pll_cosim.bounds.json):
   lock_time_us          pll_en rising -> first lock rising       (<= 50 us,
@@ -74,8 +80,12 @@ RELOCK_N_SEL = 3
 # Bridge fallback sync: bounds both the D->A latency of a reference-edge
 # PFD transition (applied at the next sync) and how early the bridge forces
 # a vco_div2 edge (at the previous sync) to 1 ns, 0.6 % of T_ref.
-# PLL_COSIM_MAX_SYNC_NS overrides it; cosim_corners.py sets it, the gate never does.
-MAX_SYNC_NS = float(os.environ.get("PLL_COSIM_MAX_SYNC_NS", "1.0"))
+# PLL_COSIM_MAX_SYNC_NS overrides it; cosim_corners.py sets it, the gate never
+# does. The engine's corner jobs (COSIM_SETUP) run the extracted netlist, which
+# needs cosim_corners.py's 0.25 ns (its MAX_SYNC_NS comment says why), so they
+# get that unless the override is set.
+MAX_SYNC_NS = float(os.environ.get("PLL_COSIM_MAX_SYNC_NS")
+                    or ("0.25" if os.environ.get("COSIM_SETUP") else "1.0"))
 # A sync point this long after every clk rising edge (SyncSafeNgspice).
 REF_SYNC_LAG_NS = 0.002
 
@@ -233,6 +243,23 @@ async def test_pll_lock_nominal(dut):
     extra = list(C.model_lines()) if real_cell else []
     setup = json.loads(os.environ.get("PLL_COSIM_SETUP") or "null")
     corner, vdd, cell = "tt_27c", C.VDD, "analog/netlist/pll_analog.cir"
+    evidence: dict = {}
+    if not setup and os.environ.get("COSIM_SETUP"):
+        # the engine's corner co-sim (check_cosim.py's corner jobs): its
+        # setup names the corner, the extracted netlist and the sizing; its
+        # own `lines` lack the loop filter's charge-form MOS caps, without
+        # which the transient collapses at most corners on the extracted
+        # netlist, so the bench builds its lines from the fields
+        import cosimlib
+        eng = cosimlib.corner_setup()
+        assert real_cell, "COSIM_SETUP moves the transistor cell only"
+        lines = C.model_lines(eng["process"], eng["res_corner"], eng["mim_corner"],
+                              netlist=Path(eng["netlist_path"]), sizing=eng["sizing"])
+        setup = {"corner": eng["corner"], "vdd": eng["vdd"],
+                 "netlist": eng["netlist"], "out": eng["out"],
+                 "lines": [*lines, f".temp {eng['temp_c']}"]}
+        # what the engine compares against its setup (corner_not_applied)
+        evidence = cosimlib.corner_evidence(eng)
     if setup:
         assert real_cell, "PLL_COSIM_SETUP moves the transistor cell only"
         extra = list(setup["lines"])
@@ -434,6 +461,7 @@ async def test_pll_lock_nominal(dut):
             "spice_time_reached_ns": spice_ns,
             "vctrl_trace_us_v": [[round(t / 1000, 4), round(v, 5)]
                                  for t, v in vctrl[::20]],
+            **evidence,
         }
         out_path = Path(setup["out"]) if setup else REPORTS / out_name
         out_path.parent.mkdir(parents=True, exist_ok=True)
