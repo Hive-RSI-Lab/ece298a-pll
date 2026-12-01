@@ -77,9 +77,12 @@ C1 1 2 q='cap_nmos_03v3_b_corner*c_length*c_width*(cvar1*v(1,2)+cvar2/cvar3*(abs
 
 
 def model_lines(corner: str = "typical", res: str = "res_typical",
-                mim: str = "mimcap_typical", netlist: Path | None = None) -> list[str]:
+                mim: str = "mimcap_typical", netlist: Path | None = None,
+                sizing: str | None = None) -> list[str]:
     """PDK model includes + the real netlist (or another netlist of the same
-    cell, e.g. the layout's extraction) + its sizing (tt by default)."""
+    cell, e.g. the layout's extraction) + its sizing (tt by default; a
+    caller that already has the .param line, e.g. the gate's COSIM_SETUP,
+    passes it as `sizing`)."""
     p = pdk_ngspice_dir()
     return [
         f".include '{p}/design.spice'",
@@ -90,7 +93,7 @@ def model_lines(corner: str = "typical", res: str = "res_typical",
         # comment says why), at the MIM corner's factor
         *MOSCAP_Q.splitlines(),
         f".include '{netlist or NETLIST}'",
-        sizing_param_line(),
+        sizing or sizing_param_line(),
     ]
 
 

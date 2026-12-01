@@ -98,7 +98,10 @@ point, same bounds and evidence checks as the cosim gate) with the cell
 swapped for the layout's parasitic extraction
 (`analog/log/pex_pvt/pll_analog.pex.ordered.spice`, extracted when missing)
 and the PDK corner, temperature and supply moved to each corner. The bench
-reads the move from `PLL_COSIM_SETUP` and the gate never sets it. The
+reads the move from `PLL_COSIM_SETUP`, which the gate never sets. The
+engine's own corner co-sim moves the same bench through `COSIM_SETUP`:
+the bench builds its lines from that setup (with the charge-form MOS caps),
+syncs at 0.25 ns, and reports `cosimlib.corner_evidence()` in its measures. The
 corners are the ones that bound the post-layout sweep
 (`analog/reports/recorded/pex_pvt.json`; `bounding_corners()`):
 
