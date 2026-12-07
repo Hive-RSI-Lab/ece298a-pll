@@ -10,8 +10,8 @@ and `assemble.py` puts it in place:
 | `src/project.v` | `src/project.v` | the top: the digital core and the analog macro, chip-flow's `ttlib.generate_tt_project` of `top/spec/spec.yaml` (top_harden's generated wrapper plus the template's `VGND`/`VDPWR` ports and the macro's power ties): `verilog_path` in `gds.yaml`, what precheck's power pin check reads |
 | `src/pll_analog.v` | `src/pll_analog.v` | the analog macro's port list (a blackbox), the same code as top_harden's `top/macros/pll_analog.v` |
 | `../digital/rtl/*.v` | `src/` | the digital core |
-| `test/` | `test/` | the RTL test: the top with `pll_analog_model.v`, a behavioural model of the macro calibrated from the netlist at tt_27c |
-| `info.yaml` | `info.yaml` | tiles 1x2, analog_pins 2, ua[0] VCTRL, ua[1] BIAS_REF |
+| `test/` | `test/` | the RTL test: the top with `pll_analog_model.v`, a behavioural model of the macro calibrated from the schematic netlist at tt_27c on 2026-10-31, before the static /2 and the pump fix (#65), so it tests the digital half, not the submitted macro's numbers |
+| `info.yaml` | `info.yaml` | tiles 1x2, analog_pins 2, ua[0] VCTRL, ua[1] BIAS_REF, uo[3] PFD_UP, uo[4] PFD_DN |
 | `workflows/gds.yaml` | `.github/workflows/gds.yaml` | `custom_gds`, precheck and the viewer on the committed GDS |
 | `../top/harden/runs/run/final/{gds,lef}` | `gds/`, `lef/` | the hardened tile |
 | `../top/harden/runs/run/final/pnl/<top>.pnl.v` | `gl/<top>.v` | the powered P&R netlist (`VPWR`/`VGND`), kept for reference; release accepts it or `src/project.v` |

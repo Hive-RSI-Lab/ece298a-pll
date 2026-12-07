@@ -13,22 +13,30 @@ This is a charge-pump phase-locked loop. It locks a ring oscillator to the
 reference clock on `clk` (5 to 12.5 MHz) at 8 × N times the reference, where N
 is 1 to 5.
 
-The analog half is a hard macro: a charge pump, a passive loop filter, a
-current-starved ring VCO and its bias. After layout, the VCO covers about 13
-to 165 MHz at every process, voltage and temperature corner (7 to 209 MHz at
-the typical corner). Pick N and the reference so that 8 × N × f_ref falls in
-that range. The nominal point is 6.25 MHz × 16 = 100 MHz. The loop filter's control voltage leaves the tile on
-`ua[0]`, and `ua[1]` takes an optional external bias resistor.
+The analog half is a hard macro: a self-biased current reference, a
+charge pump with a 2-bit current trim (nominally 20, 25, 30 or 40 µA; 18.6 µA
+at code 00 measured on the extracted layout at the typical corner), a passive
+loop filter, a current-starved five-stage ring VCO and a static divide-by-2.
+After layout (parasitic extraction, control voltage 0.3 V to VDD − 0.3 V),
+the VCO covers about 12.3 to 159.7 MHz at every process, voltage and
+temperature corner, and 7.2 to 201 MHz at the typical corner. Pick N and
+the reference so that 8 × N × f_ref falls in that range. The nominal point
+is 6.25 MHz × 16 = 100 MHz. The loop filter's control voltage leaves the
+tile on `ua[0]`, and `ua[1]` takes an optional external bias resistor.
 
 The digital half closes the loop:
 
-- A /8 prescaler divides the VCO clock, and a programmable /N divider set by
-  `ui[2:0]` divides it again. Codes 0, 6 and 7 act as N = 1.
+- The macro's /2 and a /4 in the digital half divide the VCO clock by 8,
+  and a programmable /N divider set by `ui[2:0]` divides it again. Codes 0,
+  6 and 7 act as N = 1.
 - A phase-frequency detector compares the divided clock with the reference
   and drives the charge pump's UP and DN switches. The same UP and DN also
   go out on `uo[3]` and `uo[4]`, so the PFD can be watched on a scope.
 - A lock detector raises `LOCK` after 16 reference cycles in a row with no
-  wide UP or DN pulse, and drops it on the next wide pulse.
+  wide UP or DN pulse (one still high half a reference period after the
+  edge), and drops it on the next wide pulse. If the loop stays unlocked for
+  1024 reference cycles, it forces DN for 128 cycles to pull the VCO back
+  into range.
 - `ui[6]` enables the pump, bias and VCO, and `uio[1:0]` trims the pump
   current. Both are registered on `clk`.
 
@@ -46,8 +54,8 @@ The digital half closes the loop:
    when locked.
 5. `uo[3]` (`PFD_UP`) and `uo[4]` (`PFD_DN`) show the PFD's pulses. While the
    loop acquires, one of them stays high for most of each reference period.
-   Once it is locked, both are narrow pulses once per reference period, a few
-   nanoseconds wide (the PFD's reset delay). `uo[7:5]` are driven low.
+   Once it is locked, both are narrow pulses once per reference period (the
+   PFD's reset delay), far shorter than half a reference period. `uo[7:5]` are driven low.
 6. To see the loop's control voltage, put a high-impedance probe on `ua[0]`.
 
 ## External hardware

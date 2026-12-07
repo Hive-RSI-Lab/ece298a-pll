@@ -17,22 +17,25 @@ Regenerate the figures after any result changes:
 
 ## Where it stands
 
+Commit `18f129f` is the design submitted to Tiny Tapeout on 2026-12-06. The
+table is that commit's state; the dates are those of the recorded reports.
+
 | Stage | State | Evidence |
 |---|---|---|
-| Analog schematic, 31 PVT corners | signed off by you (H1-ada9eb); the loop filter's caps changed since (decision 0), resimulated at all 31 corners | `blocks/pll/analog/log/H1-signoff.md`, `blocks/pll/analog/reports/recorded/gate-sim_pvt.json` |
-| Digital RTL: PFD, /8 prescaler, /N divider, lock detector, registers | done; sim, formal, coverage, mutation, holdout, standalone harden, DRC, LVS, precheck and gate-level sim pass | `blocks/pll/digital/state.json` |
-| Whole loop in co-simulation (RTL + transistor-level analog) | done: locks at 100.000 MHz in 4.48 us; all three layers pass with the MOS caps | `blocks/pll/tb/README.md`, figure below |
-| Digital timing with the VCO clock at each process's post-layout ceiling plus margin | met at every corner since 2026-10-31: the digital half clocks at vco/2 from a TSPC divider in the analog macro (decision 7); ss setup slack +2.34 ns, no waiver | `blocks/pll/digital/state.json` issue 8 |
-| Analog layout | DRC clean, LVS unique match | `blocks/pll/analog/layout/` |
-| Post-layout benches on the extracted netlist | all 31 corners pass (decision 3 closed) | `blocks/pll/analog/reports/recorded/pex_pvt.json` |
-| Full tile (digital hardened around the analog macro) | **done**: top_harden, top_drc (magic 0, klayout 0), top_lvs (unique match) | `gds/tt_um_ihsan_sa_pll.gds`, `blocks/pll/reports/recorded/` |
-| Tiny Tapeout precheck | **passes**, both from chip-flow's gate and run on the committed `gds/`, `lef/`, `src/project.v` and `info.yaml` themselves | figure below |
-| Repository in Tiny Tapeout's analog-project shape | **done**: `src/` (real top + RTL), `test/` (RTL test, 5/5), 1x2 analog `info.yaml`, `custom_gds` gds workflow | `blocks/pll/tt/README.md` |
+| Analog schematic, 31 PVT corners | signed off by you (H1-ada9eb); changed since (decisions 0, 7, 8 and 11), and sim_tt, sim_pvt and the mc gate pass on the changed netlist (2026-11-30) | `blocks/pll/analog/log/H1-signoff.md`, `blocks/pll/analog/reports/recorded/gate-sim_pvt.json`, `gate-mc.json` |
+| Digital RTL: PFD, /4 prescaler, /N divider, lock detector, registers | done; sim, formal, coverage, mutation, holdout, standalone harden, DRC, LVS, precheck and gate-level sim pass | `blocks/pll/digital/state.json` |
+| Whole loop in co-simulation (RTL + transistor-level analog) | locks at 100 MHz at tt_27c on the schematic in 4.48 us (gate-cosim, 2026-11-10, before the pump fix); on the submitted macro's extraction it locks at all six bounding corners, in 4.16 to 7.52 us with the RTL and 4.16 to 7.68 us with the gate-level digital (2026-12-01) | `blocks/pll/reports/recorded/gate-cosim.json`, `cosim_corners.json`, `cosim_corners_gl.json` |
+| Digital timing with the VCO clock at each process's post-layout ceiling plus margin | met: the digital half clocks at vco/2 from a divider in the analog macro (decision 7, static since 2026-11-10); on the submitted tile setup worst slack +2.15 ns, hold +0.19 ns, no waiver (2026-12-01) | `blocks/pll/reports/recorded/gate-top_harden.json`, `blocks/pll/digital/state.json` issue 8 |
+| Analog layout | DRC clean, LVS unique match (2026-12-01); `em_ir` recorded as FAIL, nothing waived (decision 12) | `blocks/pll/analog/reports/recorded/gate-drc.json`, `gate-lvs.json`, `gate-em_ir.json` |
+| Post-layout benches on the extracted netlist | all 31 corners pass (2026-12-01) | `blocks/pll/analog/reports/recorded/pex_pvt.json` |
+| Full tile (digital hardened around the analog macro) | **done** (2026-12-01): top_harden, top_drc (magic 0, klayout 0), top_lvs (unique match) | `gds/tt_um_ihsan_sa_pll.gds`, `blocks/pll/reports/recorded/` |
+| Tiny Tapeout precheck | **passes** (2026-12-01), both from chip-flow's gate and run on the committed `gds/`, `lef/`, `src/project.v` and `info.yaml` themselves | `blocks/pll/reports/recorded/gate-precheck.json` |
+| Repository in Tiny Tapeout's analog-project shape | **done**: `src/` (real top + RTL), `test/` (RTL test, 5 tests), 1x2 analog `info.yaml`, `custom_gds` gds workflow | `blocks/pll/tt/README.md` |
 
-Nothing is ever submitted to Tiny Tapeout or the course for you. "Ready for
-submission" stops at: precheck passes on the committed GDS, and the repository
-has the analog template's shape. Both hold now. What is still open is listed
-at the bottom.
+The analog release gate (`blocks/pll/analog/reports/recorded/gate-release.json`)
+fails on the `em_ir` record alone. The top-level `gate-release.json` in
+`blocks/pll/reports/recorded/` is from 2026-11-05 and predates the submitted
+layout. What is still open is listed at the bottom.
 
 ## What it looks like
 
@@ -72,26 +75,38 @@ behavioural model of the analog macro and takes about a second:
 
     cd test && make && gtkwave tb.fst   # or surfer tb.fst
 
+The figure is the gate-cosim run of 2026-11-10 (schematic, tt_27c), before
+the charge-pump fix (decision 11); the lock records on the submitted macro are
+`cosim_corners.json` and `cosim_corners_gl.json`.
+
 ![co-simulation lock](cosim-lock.png)
 
 ### Post-layout, every corner
 
 ![post-layout corners](post-layout-corners.png)
 
-What fails, and why:
+Every corner passes on the submitted layout (2026-12-01). The corners that
+bound the range, which the co-simulation also runs:
 
-- **ff_pss** used to fail on Kvco (39.2 MHz/V against a 40 floor). It passes
-  now: Kvco 54.2 MHz/V, phase margin 44.9 deg (decision 3).
-- ss_m40c_vm10 used to fail too: the bias reference settled in its second DC
-  operating point (pump current 168 uA, no oscillation). Task 261030-001020's
-  fix (MN_ST L 2 -> 4 um) is in this layout, and the corner passes
-  (Icp 17.5 uA, Kvco 80.1 MHz/V).
+| Corner | Bounds | Value |
+|---|---|---|
+| ss_125c_vm10 | lowest VCO frequency with vctrl at vdd | 177.1 MHz |
+| ff_m40c_vm10 | highest VCO frequency with vctrl at vdd | 289.8 MHz |
+| ff_125c_vp10 | lowest phase margin (P*N = 16, no pad) | 39.77 deg |
+| ss_m40c_vm10 | highest phase margin | 51.04 deg |
+| ss_125c_vp10 | lowest Kvco | 51.83 MHz/V |
+| ff_pss | lowest pump current (dn, code 00) | 13.4 uA |
+
+Two corners used to fail: ff_pss on Kvco (decision 3) and ss_m40c_vm10, where
+the bias reference settled in its second DC operating point until task
+261030-001020's fix (MN_ST L 2 -> 4 um). Both pass now.
 
 One thing the figure shows that no bound catches: the VCO's range moves a lot
-with the corner. After layout, the lowest ceiling is 165 MHz (ss_125c_vm10)
-and the highest floor is 13 MHz (ss_pff), against 7 to 209 MHz at tt_27c.
-Every corner reaches the 100 MHz nominal point and the 150 MHz relock step,
-but the wider range only holds at typical. Decision 4 covers it.
+with the corner. With vctrl between 0.3 V and vdd - 0.3 V, the lowest ceiling
+is 159.7 MHz (ss_125c_vm10) and the highest floor is 12.3 MHz (ss_pff),
+against 7.2 to 201.6 MHz at tt_27c. Every corner reaches the 100 MHz nominal
+point and the 150 MHz relock step, but the wider range only holds at typical.
+Decision 4 covers it.
 
 ## Decisions taken without you, waiting for your review
 
@@ -127,7 +142,8 @@ but the wider range only holds at typical. Decision 4 covers it.
    and the VCO reads about 6% faster at every corner: tt_27c 215.3 MHz at
    vdd-0.3 V, Kvco 77.0 MHz/V. The current numbers per corner are in
    `blocks/pll/analog/reports/recorded/pex_pvt.json`. The table keeps the
-   MIM-vs-MOS comparison on one extraction.
+   MIM-vs-MOS comparison on one extraction; it is history and does not
+   describe the submitted layout.
 
    Pre-layout (sim_pvt, every bound passes before and after), and post-layout (pex_pvt on the extracted netlist), MIM before / MOS after:
 
@@ -166,8 +182,10 @@ but the wider range only holds at typical. Decision 4 covers it.
    | tt_pff | 49.2 / 49.4 | 93.2 / 93.9 | 261.1 / 262.8 | 24.2 / 24.1 |
 
 1. **The analog layout goes ahead to the tile (H2-a9fad5).** The engine
-   presented the layout sign-off as challenge H2-a9fad5 on 2026-10-28. It is
-   not recorded as approved. The tile is built on this layout, and
+   presented the layout sign-off as challenge H2-a9fad5 on 2026-10-28, on the
+   October layout. It is not recorded as approved, and no sign-off has been
+   presented for the layout as redrawn since (#65, #72). The tile was built on
+   the layout, and
    `blocks/pll/analog/log/H2-proceed.md` records that this was done pending
    your review. If you reject it, the layout is redone and the tile rebuilt.
 2. **Digital issue 8, the ss_125C timing waiver (superseded 2026-10-31 by
@@ -192,13 +210,14 @@ but the wider range only holds at typical. Decision 4 covers it.
    30 MHz/V and the bench also measures the loop's phase margin on the
    extracted netlist (P*N = 16, no pad) with a 30 deg bound. Recorded
    `pex_pvt.json` (cell revision 156aae7): all 31 corners pass. ff_pss
-   Kvco 54.2 MHz/V, phase margin 44.9 deg. The worst phase margin over all
-   corners is 40.5 deg (ff_125c_vp10); the lowest Kvco is 53.8 MHz/V
-   (ss_125c_vp10). No R_V2I change or re-layout is needed.
+   Kvco 54.2 MHz/V, phase margin 44.9 deg. On the submitted layout
+   (2026-12-01) ff_pss reads Kvco 52.3 MHz/V and phase margin 44.2 deg; the
+   worst phase margin over all corners is 39.77 deg (ff_125c_vp10) and the
+   lowest Kvco 51.83 MHz/V (ss_125c_vp10).
 4. **The datasheet's lock range.** `docs/info.md` promises only what every
-   post-layout corner reaches: the VCO between about 13 and 165 MHz, so
+   post-layout corner reaches: the VCO between about 12.3 and 159.7 MHz, so
    8 x N x f_ref between those, with 100 MHz as the nominal point. Typical
-   silicon goes further (7 to 209 MHz). Evidence: `vco_f_lo_mhz` and
+   silicon goes further (7.2 to 201 MHz). Evidence: `vco_f_lo_mhz` and
    `vco_f_hi_mhz` per corner in
    `blocks/pll/analog/reports/recorded/pex_pvt.json`. Before decision 8 the
    every-corner ceiling was 114 MHz (ff_pss).
@@ -240,6 +259,10 @@ but the wider range only holds at typical. Decision 4 covers it.
      ss. The ss waiver is gone.
    - Cost of undoing it: revert block 8, the layout columns and the
      digital prescaler, and go back to decision 2's waiver.
+   - Since 2026-11-10 block 8 is a static master-slave /2 in place of the
+     TSPC (every node driven; `blocks/pll/analog/netlist/pll_analog.cir`).
+     The numbers above are the TSPC's. On the submitted tile setup worst
+     slack is +2.15 ns and hold +0.19 ns (top_harden, 2026-12-01).
 
 8. **A larger V2I resistor and a wider, shorter clamp (a change to the
    netlist you signed off at H1; 2026-11-04, commit e687a1c).** At ff_pss
@@ -282,6 +305,33 @@ but the wider range only holds at typical. Decision 4 covers it.
     - Cost of undoing it: restore the 3.3 us `.tran`, the 3.3 us vdd hold and
       `ben pll_en 0 v=v(vdd)` in the four benches.
 
+11. **The charge-pump fix (a change to the netlist you signed off at H1;
+    2026-11-30, PR #65).** The pump's up and down currents did not match
+    within 10 % under mismatch at every corner (`blocks/pll/analog/mc/README.md`,
+    the 2026-11-05 tables). The mirror devices' W and L were doubled, and
+    vdump and n5 are held in standby. On the changed netlist the mc gate
+    passes (2026-11-30): worst-corner up/dn mismatch 8.46 % at ss_pff against
+    10 %, yield 0.9999. The tile was re-hardened on the new layout.
+    - Cost of undoing it: revert the sizes and the layout, and the mismatch
+      bound fails again.
+12. **`em_ir` is left as FAIL, not waived.** After the pump fix the analog
+    `em_ir` record fails; the EM paths were widened (#65, 2026-11-13 to 11-30)
+    and second cuts added at the n-well tap and vbp_vco contacts (#72,
+    which closed issue #68, 2026-12-01), and the submitted layout still
+    records FAIL.
+    Part of what is flagged is the checker charging current to cuts that
+    carry none (chip-flow issue #621). The detail is in
+    `blocks/pll/analog/reports/em_ir-notes.md`. Nothing is waived, so the
+    analog release gate fails on this one record.
+
 ## What is left
 
-1. The gds, docs and test workflows passing on main with this design.
+On the submitted commit:
+
+1. `em_ir` (decision 12; chip-flow issue #621). Issue #68 was closed by
+   #72 on 2026-12-01, but em_ir is still recorded FAIL after it.
+2. Your review of the layout sign-off H2-a9fad5 (decision 1) and of the
+   decisions above.
+3. Issue #62 (the pump's net offset at mid-range vctrl) was measured before
+   the pump fix and has not been re-measured; issue #66 (13 standby holds not
+   yet declared in `spec.yaml`) is open.

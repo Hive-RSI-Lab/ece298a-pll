@@ -3,14 +3,15 @@
     uv run --python 3.12 --no-project --with gdstk --with matplotlib --with numpy \
         python docs/paper/make_figs.py
 
-Reads only committed results (recorded gate reports, co-simulation measures,
-the GDS files) plus docs/paper/data/, which docs/paper/sims/ writes from the
-extracted netlist. No EDA tool is needed. Writes PDFs to docs/paper/figs/.
+Reads only committed results for the submitted design (18f129f): the recorded
+gate reports, the co-simulation measures under blocks/pll/log/ and the GDS
+files. No EDA tool is needed. Writes PDFs and PNGs to docs/paper/figs/.
+docs/paper/data/ and sims/ belong to an earlier layout (TSPC divider) and no
+figure reads them any more.
 """
 from __future__ import annotations
 
 import json
-import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,7 +25,6 @@ from matplotlib.collections import PolyCollection  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 B = ROOT / "blocks" / "pll"
-DATA = Path(__file__).resolve().parent / "data"
 OUT = Path(__file__).resolve().parent / "figs"
 OUT.mkdir(exist_ok=True)
 
@@ -106,8 +106,8 @@ def fig_layout():
     a.set_title(f"(a) analog macro, {bb[2]-bb[0]:.0f} x {bb[3]-bb[1]:.0f} um", loc="left")
     a.set_xlabel("x (um)")
     a.set_ylabel("y (um)")
-    ann = [("ring VCO + TSPC /2", 0.80, 0.03), ("bias, buffers, enable", 0.5, 0.17),
-           ("R1, R_V2I, bias R", 0.5, 0.42), ("charge pump", 0.5, 0.62),
+    ann = [("ring VCO + /2", 0.80, 0.03), ("bias, buffers, enable", 0.5, 0.17),
+           ("R1, R_V2I, bias R", 0.5, 0.30), ("charge pump", 0.5, 0.56),
            ("C1 (12 MOS units)", 0.5, 0.83), ("C2", 0.85, 0.97)]
     for t, fx, fy in ann:
         a.annotate(t, (bb[0] + fx * (bb[2] - bb[0]), bb[1] + fy * (bb[3] - bb[1])),
@@ -123,50 +123,6 @@ def fig_layout():
         b.annotate(t, xy, ha="center", fontsize=7, color=INK,
                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.85))
     save(fig, "layout")
-
-
-# ---------------------------------------------------------------- VCO
-def read_pts(corner):
-    p = DATA / f"vco_{corner}.txt"
-    if not p.exists():
-        return None
-    a = np.atleast_2d(np.loadtxt(p))
-    a = a[a[:, 1] > 0]
-    return a[np.argsort(a[:, 0])]
-
-
-def fig_vco():
-    fig, ax = plt.subplots(figsize=(W1, 2.5))
-    for c in ["ff_m40c_vm10", "tt_27c", "ss_125c_vm10", "ff_pss"]:
-        a = read_pts(c)
-        if a is None:
-            continue
-        ax.plot(a[:, 0], a[:, 1] / 1e6, "-o", ms=3, color=CCOL[c], label=c)
-    ax.axhline(100, color=MUTED, lw=0.8, ls="--")
-    ax.text(0.32, 103, "100 MHz nominal point", fontsize=6, color=INK2)
-    ax.set_xlabel("vctrl (V)")
-    ax.set_ylabel("f(vco_out) (MHz)")
-    ax.set_ylim(bottom=0)
-    ax.legend(loc="upper left")
-    save(fig, "vco_tuning")
-
-
-def fig_tspc():
-    p = DATA / "wave_tt_27c.txt"
-    if not p.exists():
-        return
-    a = np.loadtxt(p)
-    t = a[:, 0] * 1e9
-    k = (t > 30) & (t < 60)
-    fig, ax = plt.subplots(figsize=(W1, 1.9))
-    ax.plot(t[k], a[k, 1], color=S[0], lw=1.1, label="vco_out (internal)")
-    ax.plot(t[k], a[k, 2] - 4.0, color=S[1], lw=1.1, label="vco_div2 (pin), offset -4 V")
-    ax.set_xlabel("time (ns)")
-    ax.set_ylabel("V")
-    ax.set_yticks([-4, -0.7, 0, 3.3])
-    ax.set_yticklabels(["0", "3.3", "0", "3.3"])
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.28), ncol=2)
-    save(fig, "tspc_wave")
 
 
 # ---------------------------------------------------------------- corners
@@ -325,7 +281,7 @@ def fig_settle():
 
 # ---------------------------------------------------------------- timing
 def fig_sta():
-    t = load("blocks/pll/digital/reports/recorded/gate-timing.json")["facts"]["corners"]
+    t = load("blocks/pll/reports/recorded/gate-top_harden.json")["facts"]["qor"]["corners"]
     cs = sorted(t, key=lambda c: (c.split("_")[1], c))
     x = np.arange(len(cs))
     fig, ax = plt.subplots(figsize=(W1, 2.2))
@@ -339,69 +295,7 @@ def fig_sta():
     save(fig, "sta")
 
 
-# ---------------------------------------------------------------- review follow-ups
-def fig_pad():
-    """The 5 pF ua[0] pad on vctrl: traces with the pad, and p-p/lock with and without."""
-    fig, (a, b) = plt.subplots(2, 1, figsize=(W1, 3.9))
-    for c in CORNERS6:
-        m = ms("cosim_corners_gl_pad5pf", c)
-        tr = np.array(m["vctrl_trace_us_v"])
-        a.plot(tr[:, 0], tr[:, 1], color=CCOL[c], lw=1.0, label=c)
-        if m.get("lock_rise_ns"):
-            a.plot(m["lock_rise_ns"] / 1e3, np.interp(m["lock_rise_ns"] / 1e3, tr[:, 0], tr[:, 1]),
-                   "v", color=CCOL[c], ms=5, mec="white")
-    a.set_ylabel("vctrl (V)")
-    a.set_xlabel("time (us)")
-    a.legend(loc="lower right", fontsize=5, ncol=2)
-    a.set_title("(a) 5 pF on vctrl; triangles: LOCK", loc="left")
-    x = np.arange(len(CORNERS6))
-    for j, (kind, lab, col) in enumerate([("cosim_corners_gl", "no pad", S[1]),
-                                          ("cosim_corners_gl_pad5pf", "5 pF pad", S[0])]):
-        v = [ms(kind, c)["vctrl_pp_last_10us_mv"] for c in CORNERS6]
-        lt = [ms(kind, c)["lock_time_us"] for c in CORNERS6]
-        xs = x + (j - 0.5) * 0.38
-        b.bar(xs, v, 0.36, color=col, label=lab)
-        for xi, vi, li in zip(xs, v, lt):
-            b.text(xi, vi + 0.6, f"{vi:.1f}\n{li:.1f}", ha="center", fontsize=4.5,
-                   color=INK2)
-    b.axhline(20, color=S[7], ls="--", lw=0.8)
-    b.set_xticks(x)
-    b.set_xticklabels([c.replace("_", "\n") for c in CORNERS6], fontsize=5.5)
-    b.set_ylabel("vctrl p-p, last 10 us (mV)")
-    b.set_ylim(0, 30)
-    b.legend(loc="upper right", fontsize=6, ncol=2)
-    b.set_title("(b) ripple (label: p-p mV, lock us)", loc="left")
-    fig.tight_layout()
-    save(fig, "pad")
-
-
-def fig_cov():
-    """Divider steps 100 -> 150 -> 100 MHz at f_ref = 6.25 MHz, five corners (cosim_cov_150)."""
-    fig, ax = plt.subplots(figsize=(W1, 2.6))
-    rep = load("blocks/pll/reports/recorded/cosim_cov_150.json")
-    for r in rep["facts"]["results"]:
-        c, m = r["corner"], r.get("measures") or {}
-        tr = np.array(m["vctrl_trace_us_v"])
-        ax.plot(tr[:, 0], tr[:, 1], color=CCOL.get(c, INK2), lw=1.0, label=c)
-        for t in m.get("lock_rises_ns") or []:
-            if t > 1:
-                ax.plot(t / 1e3, np.interp(t / 1e3, tr[:, 0], tr[:, 1]), "v", color=CCOL.get(c, INK2),
-                        ms=4, mec="white")
-    plan = rep["facts"]["plan"]
-    for (t, n) in plan["segments"]:
-        f = 8 * n * plan["f_ref_hz"] / 1e6
-        ax.axvline(t / 1e3, color=MUTED, ls=":", lw=0.8)
-        ax.text(t / 1e3 + 0.4, 0.15, f"N={n}, {f:.0f} MHz", fontsize=6, color=INK2)
-    ax.set_ylabel("vctrl (V)")
-    ax.set_xlabel("time (us)")
-    ax.set_ylim(0, 4.0)
-    ax.legend(loc="upper left", fontsize=5, ncol=3)
-    fig.tight_layout()
-    save(fig, "cov")
-
-
 if __name__ == "__main__":
-    for f in (fig_corners, fig_cp, fig_bode, fig_lock, fig_settle, fig_sta, fig_vco,
-              fig_tspc, fig_layout, fig_pad, fig_cov):
+    for f in (fig_corners, fig_cp, fig_bode, fig_lock, fig_settle, fig_sta, fig_layout):
         f()
         print("ok", f.__name__)
