@@ -248,7 +248,7 @@ stage is a NAND with \code{pll\_en}, so in standby \code{vco\_div2} is
 forced high whatever state the stopped clock leaves, with no driver
 fighting another. Every node is driven at all times. An earlier revision
 used a dynamic true-single-phase-clock flop here; it was replaced on
-10 November 2026. On the schematic over 31 corners the divider's
+10 November 2026. On the schematic at \code{tt\_27c} the divider's
 clock-to-output delay is \SIrange{0.40}{0.44}{ns} and its output duty cycle
 \SI{49.5}{\%}.
 
@@ -456,7 +456,7 @@ Corner & lock & re-lock & $f_\text{vco}$ & $v_\text{ctrl}$ & p-p & SPO \\
  & (\si{\micro s}) & (\si{\micro s}) & (MHz) & (V) & (mV) & (ns) \\
 \midrule
 \code{ss\_125c\_vm10} & 6.24 & 4.09 & 99.998 & 1.99 & 7.5 & 3.27 \\
-\code{ff\_m40c\_vm10} & 4.16 & 3.28 & 99.999 & 1.56 & 4.8 & 0.93 \\
+\code{ff\_m40c\_vm10} & 4.16 & 3.28 & 99.999 & 1.56 & 4.8 & 0.92 \\
 \code{ff\_125c\_vp10} & 4.96 & 3.60 & 100.0005 & 1.89 & 6.5 & 1.08 \\
 \code{ss\_m40c\_vm10} & 5.60 & 3.77 & 100.000 & 1.97 & 5.1 & 2.41 \\
 \code{ss\_125c\_vp10} & 6.88 & 4.25 & 99.998 & 2.46 & 7.3 & 3.16 \\
@@ -474,7 +474,7 @@ settles with $v_\text{ctrl}$ at \SI{2.43}{V}, and \code{ss\_125c\_vp10}
 (lowest $K_\text{vco}$) settles highest, at \SI{2.46}{V}. The ripple on
 $v_\text{ctrl}$ over the last \SI{10}{\micro s} before the step is
 2.8--\SI{7.5}{mV} peak-to-peak; sampled at reference edges only, it is
-0.39--\SI{0.97}{mV}. The static phase offset is \SIrange{0.93}{1.08}{ns}
+0.39--\SI{0.97}{mV}. The static phase offset is \SIrange{0.92}{1.08}{ns}
 at the ff corners and \SIrange{2.41}{3.27}{ns} at the ss corners: the
 PFD's reset pulse plus pump mismatch.
 
@@ -536,14 +536,15 @@ code-00 UP current of \SI{17.98}{\micro A} at \code{tt\_27c} against an
 at \code{ss\_pff}, inside the \SI{10}{\%} bound. The recorded lower bound
 on yield at \SI{95}{\%} confidence is 0.965 at typical and 0.967 at the
 worst corners. These samples are schematic-level and mismatch-only (no
-global process draw); they leave out layout gradients, resistor mismatch
-and capacitor variation, and no closed-loop run with mismatch was made on
+global process draw); they include poly-resistor mismatch but leave out
+layout gradients and capacitor variation, and no closed-loop run with mismatch was made on
 this revision.
 
 \textbf{Electromigration.} The analog macro's EM/IR check failed at
 submission and the release gate records that failure: about 2000 errors at
 roughly 70 places, contacts, vias and wires over their current limits
-at \SI{125}{\celsius} (issue \#68). IR drop is within bound (worst \SI{35.1}{mV} on
+at \SI{125}{\celsius} (issue \#68, closed by \#72 on 1 December; the
+check still records FAIL after it). IR drop is within bound (worst \SI{35.1}{mV} on
 $V_{DD}$ against \SI{66}{mV}). The design was submitted with this open;
 it is a reliability risk, not a functional one in these simulations.
 
@@ -561,7 +562,8 @@ characterises analog behaviour; it does not demonstrate acquisition at
 every corner and setting.
 
 \textbf{Bench strength.} A mutation check of the analog benches (each
-device's width and length doubled or halved) flags mutants that move no
+device's width doubled, a connection removed or its type flipped;
+capacitors halved or removed) flags mutants that move no
 measure beyond the run-to-run spread. It passes: 287 of 351 mutants are
 killed and the other 64 are ruled to move their measures less than the
 spread. It mutates 119 of the 132 devices.

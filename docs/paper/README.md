@@ -8,7 +8,8 @@ figures drawn from the results this repository records.
 
 The paper describes the revision submitted to Tiny Tapeout on 2026-12-06
 (commit 18f129f, 2026-12-01). Every figure is drawn from a report recorded in
-`blocks/pll/reports/recorded/` or `blocks/pll/analog/reports/`;
+`blocks/pll/reports/recorded/`, `blocks/pll/analog/reports/recorded/`,
+`blocks/pll/reports/loop_model.json` or `blocks/pll/log/cosim_corners*/`;
 `make_figs.py` names the file each one reads.
 
 `data/` and `sims/` are from an earlier revision (the VCO tuning curves and
