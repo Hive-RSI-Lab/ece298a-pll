@@ -5,16 +5,29 @@ edge timing is recorded with ValueChange monitors (pll_ref.Monitor)."""
 import cocotb
 from cocotb.triggers import Timer
 
+from padreset import latency
 from pll_ref import (REF_T, LockModel, Monitor, decode_n, now, ref_clock,
                      vco_clock, wait_until)
 
 TV = 10.0  # VCO period for open-loop tests (vco_div2 20 ns): clk_pre = 80 ns
-# glsim's SDF pass runs these tests on the hardened netlist, where every
-# port-observed edge carries cell and clock-tree delay and a PFD pulse
-# carries the reset delay. Both slacks stay under the smallest step an RTL
-# fault moves an edge by (a 10 ns vco_div2 half period, the 5 ns minimum dt).
-GL_TOL = 1.0   # two port-observed edges or widths that are equal at RTL
-GL_SKEW = 4.0  # PFD: port-to-PFD clock skew plus the reset delay
+
+def _gate_level(top):
+    """True when the run is glsim's: its netlist (top.dut, the tile) is
+    flattened, so the RTL wrapper's u_ihsan_sa_pll scope is gone."""
+    inner = getattr(top, "dut", None) if top is not None else None
+    return inner is not None and not hasattr(inner, "u_ihsan_sa_pll")
+
+
+# glsim runs these tests on the hardened netlist, where every port-observed
+# edge carries cell and clock-tree delay and a PFD pulse carries the reset
+# delay. At RTL both slacks stay under the smallest step an RTL fault moves
+# an edge by (a 10 ns vco_div2 half period, the 5 ns minimum dt), so
+# mutation keeps its reach. The gate-level values cover the ss corner glsim
+# runs since chip-flow added it (Dec 2026): ss PFD reset plus port skew
+# reaches ~8 ns.
+GL = _gate_level(getattr(cocotb, "top", None))
+GL_TOL = 2.0 if GL else 1.0   # two port-observed edges or widths equal at RTL
+GL_SKEW = 9.0 if GL else 4.0  # PFD: port-to-PFD clock skew plus reset delay
 
 
 async def init(dut, n_sel=1, obs_sel=0):
@@ -28,8 +41,31 @@ async def init(dut, n_sel=1, obs_sel=0):
     await Timer(50, unit="ns")
 
 
+def pad_latency(dut):
+    """Clock edges between the bench's rst_n and the block's reset release:
+    padreset.latency(), or 0 when the netlist under test holds no pad
+    synchroniser. glsim's harness publishes the spec's latency for any
+    netlist, but this block's own harden (Nov 3) predates chip-flow putting
+    the synchroniser in the block wrapper: the shipped tile netlist (gl/,
+    from top_harden) has the two flops, the block's harden/ netlist has
+    none. Every netlist that has them keeps the RTL's net names."""
+    n = latency(dut)
+    if n and not hasattr(dut.dut, "rst_n_sync_q2"):
+        return 0
+    return n
+
+
 async def release(dut):
+    """Release reset and clock it through the tile's pad reset synchroniser
+    (pad_latency() flops on clk). Every caller releases before ref_clock
+    starts, so these clk edges are the only ones the block sees before the
+    bench's first reference edge."""
     dut.rst_n.value = 1
+    for _ in range(pad_latency(dut)):
+        dut.clk.value = 1
+        await Timer(40, unit="ns")
+        dut.clk.value = 0
+        await Timer(40, unit="ns")
     await Timer(1, unit="ns")
 
 
@@ -302,7 +338,10 @@ async def test_lock_assert(dut):
     seen = await lock_run(dut, [-10.0] * 30)  # 10 ns UP pulses: never wide
     assert not any(w for _, w in seen), "10 ns UP pulse was judged wide"
     assert seen[-1][0] == 1, "lock never asserted after 30 clean cycles"
-    assert sum(l for l, _ in seen[:15]) == 0, "lock asserted within 15 cycles"
+    # behind the pad synchroniser the wide sampler takes one clean sample on
+    # release()'s last clk falling edge, before the first reference edge
+    first = 15 - (1 if pad_latency(dut) else 0)
+    assert sum(l for l, _ in seen[:first]) == 0, f"lock asserted within {first} cycles"
 
 
 # req: REQ-LOCK-DEASSERT
@@ -323,8 +362,14 @@ async def test_lock_deassert_dn(dut):
     """Spec: pfd_up OR pfd_dn still high at the clk falling edge is a wide
     cycle. Two cycles with the reference lagging clk_fb by 50 ns put the
     clk_fb edge between a clk rise and its fall (reference period 80 ns,
-    high time 40 ns), so pfd_dn alone is high at that one falling edge."""
-    offs = [-10.0] * 24 + [50.0, 50.0] + [-10.0] * 24
+    high time 40 ns), so pfd_dn alone is high at that one falling edge.
+    The reference returns through +10 ns (clean 10 ns DN pulses): each short
+    reference cycle (40 ns, then 60 ns) stands alone, as the sim gate's
+    clock check allows, and leaves 20 ns for pfd_dn to clear at the ports
+    and 10 ns before the next clk_fb edge. A direct +50 -> -10 step gives a
+    20 ns cycle whose 10 ns sample point the gate-level ss corner's PFD
+    reset and output delay overrun."""
+    offs = [-10.0] * 24 + [50.0, 50.0, 10.0, 10.0] + [-10.0] * 22
     seen = await lock_run_updn(dut, offs)
     lk, up, dn = seen[24]
     assert dn == 1 and up == 0, (

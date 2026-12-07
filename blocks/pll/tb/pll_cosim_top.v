@@ -37,4 +37,7 @@ module pll_cosim_top (
       .obs_out(obs_out), .clk_fb(clk_fb), .lock(lock),
       .pfd_up(pfd_up), .pfd_dn(pfd_dn), .pll_en(pll_en),
       .cp_trim0(cp_trim0), .cp_trim1(cp_trim1));
+  // defined from time 0: the bridge writes vco_div2 only at the first sync
+  // point where the analog waveform changes
+  initial vco_div2 = 1'b0;
 endmodule

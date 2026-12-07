@@ -6,11 +6,12 @@ in the loop (issue #47).
         [--corners NAME ...] [--jobs N] [--timeout-s S] [--out FILE]
 
 Same bench (test_pll_cosim.py), operating point, bounds, extracted analog
-cell, PDK corner and 0.25 ns sync as cosim_corners.py, with one change: the
-digital half is not the RTL but the vde harden's gate-level netlist
-(digital/harden/runs/run/final/nl/tt_um_ihsan_sa_pll.nl.v) with the PDK's
-timing cell models and the harden's own SDF back-annotated, the corner's
-process picked from the SDF corners LibreLane writes (nom_ff_n40C_3v60 for
+cell (extracted from the layout when analog/log/pex_pvt/ has none, as
+cosim_corners.py does), PDK corner and 0.25 ns sync as cosim_corners.py,
+with one change: the digital half is not the RTL but the vde harden's
+gate-level netlist (digital/harden/runs/run/final/nl/tt_um_ihsan_sa_pll.nl.v)
+with the PDK's timing cell models and the harden's own SDF back-annotated,
+the corner's process picked from the SDF corners LibreLane writes (nom_ff_n40C_3v60 for
 ff, nom_ss_125C_3v00 for ss, nom_tt_025C_3v30 for tt). The netlist is wrapped
 by chip-flow's glsim harness (ttlib.generate_glsim_harness: a module named
 tt_frame_ihsan_sa_pll, the RTL frame's name, with the RTL's own ports around
@@ -214,6 +215,11 @@ def main(argv=None) -> int:
         return 0 if res["status"] == "pass" else 1
     why = CC.bounding_corners(json.loads(CC.PEX_PVT.read_text()))
     corners = a.corners or list(why)
+    if not extracted.is_file():
+        # not in git: extract it the way cosim_corners.py and pex_pvt do, or
+        # every corner fails at once with "ngSpice_Circ failed"
+        print(f"cosim_gl: extracting the layout into {extracted.parent}", flush=True)
+        extracted = CC.extract()
     inputs = input_hashes()
     root = C.WS / "log" / f"cosim_corners_gl{tag}"
     root.mkdir(parents=True, exist_ok=True)

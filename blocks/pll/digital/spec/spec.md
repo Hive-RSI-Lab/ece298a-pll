@@ -23,12 +23,16 @@ standalone TT pins); nothing here renames, widens or adds one.
    side / msde cosim) measures its width. Outside a recovery (item 4b)
    the PFD's flops are the outputs as they are. (REQ-PFD-*)
 2. **/8 prescaler (/2 in the macro, /4 here).** The analog macro divides the
-   VCO by 2 in a TSPC stage and hands the digital side `vco_div2` = VCO/2
-   (full swing, about 50% duty, held at a fixed level while `pll_en` is low,
-   no reset input; issue #48). Here two ripple toggle flops (an async-reset
+   VCO by 2 in a static master-slave stage (a TSPC stage until 2026-11-10;
+   analog topology.md section 8) and hands the digital side `vco_div2` =
+   VCO/2 (full swing, about 50% duty, held at a fixed level while `pll_en`
+   is low, no reset input; issue #48). Here two ripple toggle flops (an async-reset
    flop with an `inv_1` from Q to D) divide `vco_div2` by 4, the only logic
-   above 50 MHz; the first stage sees up to 185 MHz (5.4 ns), half the VCO's
-   370 MHz ceiling. The first library stage used to run at the VCO itself,
+   above 50 MHz. Timing is closed with the first stage at up to 185 MHz
+   (5.4 ns) at tt and ff, half the analog spec's 370 MHz VCO ceiling, and
+   133 MHz (7.5 ns) at ss; the extracted VCO tops out at 263.3 (ss), 290.7
+   (tt) and 299.5 (ff) MHz, so `vco_div2` stays under 150 MHz
+   (harden/constraints.sdc). The first library stage used to run at the VCO itself,
    where at ss no library flop toggles fast enough with margin; at VCO/2
    its toggle loop (about 3.65 ns routed at ss_125C_3v00) has 7.5 ns at the
    ss ceiling. Recovery (item 4b) still covers a VCO above what the
@@ -101,7 +105,7 @@ pulse reset.
 
 | Instance | Module | Domain | Responsibility |
 |---|---|---|---|
-| `u_pre` | `pll_prescaler` | `vco_div2` | two ripple toggle flops `pre_q0`, `pre_q1`; `pre_q1` is `clk_pre` = `vco_div2`/4 = VCO/8. Stage k+1 is clocked by the rising edge of stage k's Q. Flops carry an asynchronous active-low reset (a `dffrnq`-type cell, the reset requirement overrides the `dffq_1` cell hint in Behaviour 2) and each stage's toggle loop is one flop plus one inverter, nothing else (REQ-TIM-VCO). All plain RTL: the VCO's first /2 is the macro's TSPC stage, so no stage here needs a hand-picked cell. Also holds the third toggle flop `obs_q3` (`clk_pre`/2 = VCO/16, clocked by `clk_pre`). |
+| `u_pre` | `pll_prescaler` | `vco_div2` | two ripple toggle flops `pre_q0`, `pre_q1`; `pre_q1` is `clk_pre` = `vco_div2`/4 = VCO/8. Stage k+1 is clocked by the rising edge of stage k's Q. Flops carry an asynchronous active-low reset (a `dffrnq`-type cell, the reset requirement overrides the `dffq_1` cell hint in Behaviour 2) and each stage's toggle loop is one flop plus one inverter, nothing else (REQ-TIM-VCO). All plain RTL: the VCO's first /2 is the macro's static /2 stage, so no stage here needs a hand-picked cell. Also holds the third toggle flop `obs_q3` (`clk_pre`/2 = VCO/16, clocked by `clk_pre`). |
 | `u_div` | `pll_divider` | `clk_pre` | mod-N counter `div_cnt[2:0]` on the rising edge of `clk_pre`, N decoded from `n_sel` (0,6,7 -> 1). A single enable flop `fb_en` is clocked on the FALLING edge of `clk_pre` and is 1 for exactly one `clk_pre` cycle out of N (constant 1 when N = 1). `clk_fb` = `clk_pre` AND `fb_en`: glitch-free because `fb_en` only changes while `clk_pre` is low, and N = 1 is a pure pass-through with no clock mux. `n_sel` is a raw pin, not synchronised, and may change while running (REQ-LOOP-RELOCK): a change can cost one extra or missing `clk_fb` edge per transition and bounce, and the loop then relocks; the `>=` wrap means no code or count state stalls the divider, so exact N returns within N `clk_pre` periods (spec/cdc.yaml). |
 | `u_pfd` | `pll_pfd` | `clk` and `clk_fb` (one flop each) | reference flop `pfd_ref_q` (clocked by `clk`, D = 1) and feedback flop `pfd_fb_q` (clocked by `clk_fb`, D = 1), both with an asynchronous clear driven by `~rst_n OR pfd_rst`. `pfd_rst` = AND(`pfd_ref_q`, `pfd_fb_q`) passed through two hand-instantiated, `(* keep *)` delay cells `pfd_dly0`, `pfd_dly1` (`must_keep`). `pfd_up` = `pfd_ref_q`, `pfd_dn` = `pfd_fb_q`. |
 | `u_lock` | `pll_lock_det` | `clk` | recovery: `wd_cnt[9:0]` counts reference edges with `pll_en` = 1 and `lock` = 0, and `recover` (registered) rises when it reaches W - 1 = 1023, then counts the M = 128 periods of the recovery; `pll_en` = 0 or `lock` = 1 clears both. `wide_q` samples (`pfd_up` OR `pfd_dn`) on the FALLING edge of `clk` (the half-period threshold); `lock_cnt[4:0]` counts reference edges with `wide_q` = 0, saturating at 16, cleared to 0 by `wide_q` = 1; `lock` = (`lock_cnt` == 16), registered. `pfd_dn` comes from the `clk_fb` domain and is sampled by one flop only (a lock indicator tolerates a rare metastable sample; no synchroniser). |
@@ -149,7 +153,7 @@ standard cells only (REQ-LOOP-MODEL-BENCH-ONLY).
 | `clk` | input | 1 | `clk` | reference clock, 5-12.5 MHz (constrained 12.5 MHz) |
 | `rst_n` | input | 1 | `rst_n` | asynchronous active-low reset |
 | `n_sel` | input | 3 | `ui_in[2:0]` | divider ratio N = 1..5; 0, 6, 7 act as N = 1 |
-| `vco_div2` | input | 1 | `ui_in[3]` | crossing (a2d): VCO/2 from the macro's TSPC stage, up to 185 MHz, clocks the prescaler only |
+| `vco_div2` | input | 1 | `ui_in[3]` | crossing (a2d): VCO/2 from the macro's static /2 stage, under 150 MHz post-layout (timed at 185 MHz tt/ff, 133 MHz ss), clocks the prescaler only |
 | `pll_en_in` | input | 1 | `ui_in[6]` | PLL enable request |
 | `obs_sel` | input | 1 | `ui_in[7]` | 0 = VCO/8, 1 = VCO/16 on `obs_out` |
 | `cp_trim_in` | input | 2 | `uio_in[1:0]` | charge pump trim request bits |
