@@ -74,7 +74,14 @@ gate). The fitted filter is R1 = 27.0 kOhm (the brief's 22 k is an estimate; ppo
 | wall time | <1 s | ~10 s | ~95 s |
 
 Layer 1 sweep: the phase margin is 55 / 52 / 47 / 43 / 40 deg at P*N = 8 / 16 / 24 / 32 / 40, and
-35 deg at P*N = 16 with 5 pF on vctrl. These line up with the analog gate's .ac
+35 deg at P*N = 16 with 5 pF on vctrl.
+
+**Re-calibrated on the submitted cell (2026-12-07).** `calibrate_analog.py` then
+`pll_loop_model.py` on the final schematic: Icp 18.68 uA, local Kvco 105.7 MHz/V at 100 MHz,
+R1 / C1 / C2 = 27.02 kOhm / 20.09 pF / 2.13 pF. At P*N = 16 the loop crosses over at 538 kHz
+(f_ref/11.6) with 51.4 deg of phase margin, fn 395 kHz, zeta 0.67, 4/(zeta wn) = 2.4 us. The sweep
+is 55.6 / 51.4 / 46.0 / 41.7 / 38.3 deg at P*N = 8 / 16 / 24 / 32 / 40, and 34.8 deg at P*N = 16
+with 5 pF on vctrl: within 1.6 deg of the October numbers above (`reports/loop_model.json`). These line up with the analog gate's .ac
 numbers (49.5 / 55.3 / 35.9 deg; that gate uses the mean Kvco over the range rather than the
 local slope).
 
@@ -233,7 +240,11 @@ depends on the digital delays. ff_pss (27 C) still uses -40 C delays, the
 nearest, and the libraries tie voltage to process.
 
 **5 pF on vctrl** (`cosim_gl.py --vctrl-pad-pf 5`,
-`cosim_corners_gl_pad5pf.json`, 5/5 pass): lock 4.16-7.52 us, ripple 0.8-4.5 mV.
+5/5 pass on the cell before the pump fix): lock 4.16-7.52 us, ripple 0.8-4.5 mV.
+Re-run on the submitted cell on 2026-12-07 at tt_27c and ss_125c_vm10
+(`cosim_corners_gl_pad5pf.json` now holds this run; the Nov 5 one is in git
+history): 2/2 pass, lock 5.92 / 7.04 us, re-lock to 150 MHz 3.92 / 4.73 us,
+ripple 1.7 / 2.9 mV.
 Small-signal, `layout/pex_pvt.py --extracted <the pad netlist>`
 (`pex_pvt_pad5pf.json`; its "fails" are that bench's no-pad 30 deg floor, which
 it was not written for): minimum 23.9 deg at ff_125c_vp10, 9 of 31 under 30.

@@ -2,15 +2,54 @@
 
 Script: `jitter/jitter_pex.py`. Recorded: `reports/recorded/jitter_pex.json` (full runs), `reports/recorded/jitter_pex_screen.json` (corner screen). Replaces the one-off `log/scratch/jitter/RESULT.md` (1.2 ps tt, 2.5 ps ss_125c: schematic, 260 MHz, 30-36 periods, ring-device white noise only).
 
-**Which netlist.** These runs (2026-11-11) used the extraction of the layout
-as it stood then. The submitted macro (18f129f) has since had the charge-pump
-fix (#65) and the redraws of #68 and #72, and jitter was not re-run on it, so
-read the figures below as from the earlier layout; this repo has no jitter
-figure for the submitted one.
+**Which netlist.** `reports/recorded/jitter_pex.json` now holds the run on
+the submitted layout (18f129f), re-run 2026-12-07; see "Submitted-layout
+rerun" below for its figures next to the 11-11 run. The sections from
+"Headline" to "Trim-branch rerun" were written from the 11-05 and 11-11 runs
+on earlier layouts and are kept for the method; their numbers are not the
+submitted cell's. The 11-11 json is in git at 8ca0894.
+
+## Submitted-layout rerun (2026-12-07)
+
+Netlist: extraction of the submitted `layout/pll_analog.gds` (sha256 of the
+netlist in the json, `1c6a4d86...`), the default run of the script (3 full
+seeds x 520 periods, 1 white-only and 1 flicker-only seed per corner,
+`--corners tt_27c ss_125c_vm10 ff_125c_vm10`). Each cell: submitted layout /
+11-11 run.
+
+| corner | vctrl at 100 MHz | sigma_T full (ps) | seeds (ps) | lag 2 (ps) | 1/f only | Kvco (MHz/V) | crossover (kHz) | closed loop, with 1/f | no VCO 1/f |
+|---|---|---|---|---|---|---|---|---|---|
+| tt_27c | 1.973 V | 6.84 / 6.77 | 7.33, 6.76, 6.40 | 10.1 / 9.8 | 1.76 / 1.83 | 87.9 / 87.4 | 464 / 464 | 56.5 / 55.9 ps | 33.9 / 32.3 ps |
+| ss_125c_vm10 | 1.988 V | 7.03 / 7.70 | 7.13, 6.77, 7.18 | 10.9 / 11.5 | 1.92 / 1.93 | 85.5 / 86.5 | 445 / 450 | 76.0 / 62.7 | 27.3 / 35.8 |
+| ff_125c_vm10 | 1.555 V | 7.73 / 8.52 | 8.01, 7.30, 7.85 | 11.7 / 12.8 | 1.78 / 1.78 | 117.5 / 118.1 | 541 / 546 | 55.7 / 55.9 | 40.1 / 41.1 |
+
+- **Period jitter is unchanged within its scatter:** 6.8 to 7.7 ps rms at
+  100 MHz on the submitted cell, against 6.8 to 8.5 ps on 11-11. The seed
+  spread (up to 0.9 ps at tt) is larger than the 2 % `1/sqrt(2N)` figure, as
+  the 11-11 notes found.
+- **Lag 2** (the vco_div2 period, from r5 crossings) is at most 11.7 ps,
+  inside the STA's 28.6 ps rms budget.
+- **The period-2 alternation is gone.** The deterministic long/short pattern
+  (`alternation_amp_s`) was 9 to 22 ps on 11-11 and is 0.1 to 0.7 ps here.
+  It is removed before sigma_T either way, so the rms figures don't move.
+  The likely cause is the layout changes since 11-11 (#65, #68, #72); that
+  was not tested.
+- **Closed loop (linear model, not simulated):** 56 to 76 ps rms over 10 kHz
+  to 50 MHz with VCO 1/f, 27 to 40 ps without. ss_125c_vm10's rise with 1/f
+  (62.7 to 76.0 ps) comes from its b3 fit, 8.7e7 Hz^2 against 4.7e7, from a
+  single flicker-only seed; its simulated 1/f-only jitter is the same
+  (1.92 against 1.93 ps). Read it as b3 scatter (see "Free-running phase
+  noise"), not as a change in the cell.
+- The model's loop here uses Kvco from these runs (85 to 118 MHz/V) and the
+  json's own Icp and filter, so its crossover (445 to 541 kHz) differs from
+  `reports/loop_model.json` (538 kHz at tt_27c, Kvco from the schematic
+  calibration). Both are on the submitted cell.
+- What is left out is unchanged (see "Left out"): no reference, PFD, pump or
+  supply noise, so none of these figures bound silicon.
 
 ## Headline
 
-- **Period jitter of the free-running VCO at 100 MHz, simulated on the extracted cell:** 9.7 ps rms at tt_27c, 10.2 ps at ss_125c_vm10, 13.5 ps at ff_125c_vm10. ff_125c_vm10 is the highest of the 9 corners run, but 22 corners were not run, so it is not proven worst of all 31.
+- **Period jitter of the free-running VCO at 100 MHz, simulated on the 11-05 extracted cell (the submitted cell: 6.8 to 7.7 ps, see above):** 9.7 ps rms at tt_27c, 10.2 ps at ss_125c_vm10, 13.5 ps at ff_125c_vm10. ff_125c_vm10 is the highest of the 9 corners run, but 22 corners were not run, so it is not proven worst of all 31.
 - **Locked PLL output, linear model only:** 44 to 61 ps rms integrated 10 kHz to 50 MHz, and 35 to 43 ps if VCO 1/f is dropped. Treat this as "about 35 to 60 ps". It excludes reference, PFD, charge-pump and supply noise, so it is not an upper bound on real silicon.
 - **Deterministic:** the extracted ring also alternates long and short periods by up to +-6.8 ps on vco_out. This is separate from the rms figures.
 - The old 1.2 and 2.5 ps figures should not be used. They were at 260 MHz with less noise included.
