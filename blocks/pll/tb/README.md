@@ -17,7 +17,7 @@ loop locks at all six bounding corners, with no lock drops after lock:
 | ss_125c_vp10 | 6.40 | 6.88 | 7.33 |
 | ff_pss | 7.52 | 7.68 | 2.83 |
 
-The sections below are the bench's history, dated 2026-10-28 to 2026-11-01
+The sections below are the bench's history, dated 2026-10-28 to 2026-11-26
 where they say so. Some describe the TSPC divider that a static /2 replaced
 on 2026-11-10. `gate-cosim.json` and `cosim_measures.json` are the 2026-11-10
 schematic run at tt (before the charge-pump fix, #65). The calibration
@@ -278,7 +278,7 @@ no pad, 7 corners: the six bounding ones plus tt_27c):
 says, so each run overwrites the last; the N=4 and N=5 logs were moved by hand.
 The JSON records keep every run's full measures.
 
-### Closed loop with a mismatched pump (`cosim_pump.py`)
+### Closed loop with a mismatched pump (`cosim_pump.py`, 2026-11-01, before the pump fix #65)
 
 The Monte Carlo (`../analog/mc/README.md`) puts UP/DN mismatch over its 10 % bound at
 ff_pss and ff_m40c_vp10. Here one pump source is widened by about 3 sigma in a copy of the

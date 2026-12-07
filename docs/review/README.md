@@ -182,8 +182,10 @@ Decision 4 covers it.
    | tt_pff | 49.2 / 49.4 | 93.2 / 93.9 | 261.1 / 262.8 | 24.2 / 24.1 |
 
 1. **The analog layout goes ahead to the tile (H2-a9fad5).** The engine
-   presented the layout sign-off as challenge H2-a9fad5 on 2026-10-28. It is
-   not recorded as approved. The tile is built on this layout, and
+   presented the layout sign-off as challenge H2-a9fad5 on 2026-10-28, on the
+   October layout. It is not recorded as approved, and no sign-off has been
+   presented for the layout as redrawn since (#65, #72). The tile was built on
+   the layout, and
    `blocks/pll/analog/log/H2-proceed.md` records that this was done pending
    your review. If you reject it, the layout is redone and the tile rebuilt.
 2. **Digital issue 8, the ss_125C timing waiver (superseded 2026-10-31 by
@@ -213,7 +215,7 @@ Decision 4 covers it.
    worst phase margin over all corners is 39.77 deg (ff_125c_vp10) and the
    lowest Kvco 51.83 MHz/V (ss_125c_vp10).
 4. **The datasheet's lock range.** `docs/info.md` promises only what every
-   post-layout corner reaches: the VCO between about 12.4 and 159 MHz, so
+   post-layout corner reaches: the VCO between about 12.3 and 159.7 MHz, so
    8 x N x f_ref between those, with 100 MHz as the nominal point. Typical
    silicon goes further (7.2 to 201 MHz). Evidence: `vco_f_lo_mhz` and
    `vco_f_hi_mhz` per corner in
@@ -313,8 +315,10 @@ Decision 4 covers it.
     - Cost of undoing it: revert the sizes and the layout, and the mismatch
       bound fails again.
 12. **`em_ir` is left as FAIL, not waived.** After the pump fix the analog
-    `em_ir` record fails; the EM paths were widened and second cuts added
-    (#68, #72, 2026-12-01), and the submitted layout still records FAIL.
+    `em_ir` record fails; the EM paths were widened (#65, 2026-11-13 to 11-30)
+    and second cuts added at the n-well tap and vbp_vco contacts (#72,
+    which closed issue #68, 2026-12-01), and the submitted layout still
+    records FAIL.
     Part of what is flagged is the checker charging current to cuts that
     carry none (chip-flow issue #621). The detail is in
     `blocks/pll/analog/reports/em_ir-notes.md`. Nothing is waived, so the
@@ -324,7 +328,8 @@ Decision 4 covers it.
 
 On the submitted commit:
 
-1. `em_ir` (decision 12; issue #68, chip-flow issue #621).
+1. `em_ir` (decision 12; chip-flow issue #621). Issue #68 was closed by
+   #72 on 2026-12-01, but em_ir is still recorded FAIL after it.
 2. Your review of the layout sign-off H2-a9fad5 (decision 1) and of the
    decisions above.
 3. Issue #62 (the pump's net offset at mid-range vctrl) was measured before

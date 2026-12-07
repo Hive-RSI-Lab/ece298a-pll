@@ -22,7 +22,8 @@ DRC, LVS and Tiny Tapeout's precheck, and the gds, docs, test and check
 workflows pass. The extracted analog macro passes its post-layout bounds at all
 31 corners, and the loop locks at 100 MHz at all six bounding corners with the
 extracted macro and the gate-level digital (all 2026-12-01; the records are
-listed in [docs/review/stages.md](docs/review/stages.md)).
+listed in [docs/review/stages.md](docs/review/stages.md), which does not list
+the analog `em_ir` and release records; both are FAIL).
 
 Still open on that commit:
 
@@ -30,8 +31,11 @@ Still open on that commit:
   the analog release gate fails on that one record. What is still flagged,
   and why the checker charges current to cuts that carry none, is in
   [blocks/pll/analog/reports/em_ir-notes.md](blocks/pll/analog/reports/em_ir-notes.md)
-  (issue #68, chip-flow issue #621).
-- Sign-off H2-a9fad5 (the layout) is presented and waits for the owner.
+  (chip-flow issue #621; issue #68 was closed by #72 on 2026-12-01, and
+  em_ir is still recorded FAIL after it).
+- Sign-off H2-a9fad5 was presented on 2026-10-28 on the October layout and
+  waits for the owner; no sign-off has been presented for the submitted
+  layout.
 - Issue #62 (the pump's net offset at mid-range vctrl) was measured before
   the pump fix and has not been re-measured since; issue #66 (13 standby
   holds not yet declared in `spec.yaml`) is open.
