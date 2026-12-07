@@ -1,5 +1,29 @@
 # PLL loop verification (top level, `blocks/pll/tb`)
 
+## Which records describe the submitted design
+
+For the macro submitted to Tiny Tapeout (commit `18f129f`), the loop records
+are `../reports/recorded/cosim_corners.json` (released RTL with the extracted
+macro) and `../reports/recorded/cosim_corners_gl.json` (gate-level digital with
+SDF and the extracted macro), both 2026-12-01. At 100 MHz (6.25 MHz × 16) the
+loop locks at all six bounding corners, with no lock drops after lock:
+
+| Corner | Lock, RTL (µs) | Lock, gate-level (µs) | vctrl p-p, gate-level (mV) |
+|---|---|---|---|
+| ss_125c_vm10 | 6.08 | 6.24 | 7.52 |
+| ff_m40c_vm10 | 4.16 | 4.16 | 4.82 |
+| ff_125c_vp10 | 4.96 | 4.96 | 6.49 |
+| ss_m40c_vm10 | 5.12 | 5.60 | 5.11 |
+| ss_125c_vp10 | 6.40 | 6.88 | 7.33 |
+| ff_pss | 7.52 | 7.68 | 2.83 |
+
+The sections below are the bench's history, dated 2026-10-28 to 2026-11-01
+where they say so. Some describe the TSPC divider that a static /2 replaced
+on 2026-11-10. `gate-cosim.json` and `cosim_measures.json` are the 2026-11-10
+schematic run at tt (before the charge-pump fix, #65). The calibration
+`pll_analog_cal.json` that layer 2 and `test/`'s behavioural model use is from
+2026-10-31 and has not been re-run since the pump fix.
+
 The proposal's verification plan (section 5) and GOALS.md test the whole loop
 in three layers. All three run from one command:
 

@@ -2,6 +2,12 @@
 
 Script: `jitter/jitter_pex.py`. Recorded: `reports/recorded/jitter_pex.json` (full runs), `reports/recorded/jitter_pex_screen.json` (corner screen). Replaces the one-off `log/scratch/jitter/RESULT.md` (1.2 ps tt, 2.5 ps ss_125c: schematic, 260 MHz, 30-36 periods, ring-device white noise only).
 
+**Which netlist.** These runs (2026-11-11) used the extraction of the layout
+as it stood then. The submitted macro (18f129f) has since had the charge-pump
+fix (#65) and the redraws of #68 and #72, and jitter was not re-run on it, so
+read the figures below as from the earlier layout; this repo has no jitter
+figure for the submitted one.
+
 ## Headline
 
 - **Period jitter of the free-running VCO at 100 MHz, simulated on the extracted cell:** 9.7 ps rms at tt_27c, 10.2 ps at ss_125c_vm10, 13.5 ps at ff_125c_vm10. ff_125c_vm10 is the highest of the 9 corners run, but 22 corners were not run, so it is not proven worst of all 31.

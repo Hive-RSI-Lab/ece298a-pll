@@ -16,7 +16,44 @@ deck with the statistics off (it reproduces the recorded sim_pvt values).
 The wrapper draws one sample per instance and ignores `m=`, so the script simulates a
 copy of the netlist with each m=N instance split into N devices.
 
-## Results
+## Results on the submitted netlist (mc gate, 2026-11-30)
+
+The chip-flow `mc` gate (`reports/recorded/gate-mc.json`) ran on the netlist
+after the charge-pump fix (#65), which is the netlist the submitted macro
+(18f129f) is drawn from. It is schematic only and mismatch only: 1000 samples
+of each of six benches at tt and again at each bench's worst corner, 12 000
+samples in all. 11 999 met every bound, a yield of 0.9999 against the gate's
+0.95 floor at 95 % confidence, so it passes.
+
+| Bench, corner | Measure | Mean | Sigma | Min, max | Bound |
+|---|---|---|---|---|---|
+| cp, tt | `cp_updn_mismatch_pct` | 3.28 | 0.63 | 2.05, 5.46 | <= 10 |
+| cp, ss_pff | `cp_updn_mismatch_pct` | 7.12 | 0.42 | 5.71, 8.46 | <= 10 |
+| cp, tt | `icp_up_code00_ua` | 18.79 | 0.25 | 17.98, 19.77 | 12..30 (tt: 18..22) |
+| cp, tt | `icp_dn_code00_ua` | 18.56 | 0.24 | 17.68, 19.38 | 12..30 |
+| cp, ss_pff | `icp_up_code00_ua` | 26.94 | 0.27 | 26.10, 27.97 | 12..30 |
+| cp, tt | `icp_code11_over_code00_ratio` | 1.985 | 0.007 | 1.964, 2.007 | 1.8..2.2 |
+| overlap, tt | `cp_overlap_net_charge_fc` | 2.40 | 0.22 | 1.72, 3.09 | <= 10 |
+| overlap, ss_pff | `cp_overlap_net_charge_fc` | 3.63 | 0.25 | 3.03, 4.61 | <= 10 |
+| ol, tt | `ol_pm_pn16_nopad_deg` | 49.33 | 0.36 | 46.41, 50.37 | >= 45 |
+| ol, ff_125c_vp10 | `ol_pm_pn16_nopad_pvt_deg` | 43.32 | 0.34 | 42.25, 44.45 | >= 30 |
+| startup, tt | `startup_time_us` | 0.681 | 0.031 | 0.629, 0.741 | <= 5 |
+| startup, ss_m40c_vm10 | `startup_time_us` | 0.907 | 0.024 | 0.860, 0.970 | <= 5 |
+| vco, tt | `vco_fmax_tt_mhz` | 249.5 | 4.4 | 234.5, 261.0 | >= 200 |
+| vco, tt | `vco_kvco_mhz_per_v` | 89.0 | 1.5 | 84.2, 92.9 | 40..250 |
+| vco, ss_m40c_vm10 | `vco_kvco_mhz_per_v` | 83.0 | 1.8 | 77.0, 87.7 | 40..250 |
+| pwr, tt_m40c_vm10 | `standby_current_ua` | 0.0002 | | 0.0002, 0.0002 | <= 1 |
+
+The one miss is `icp_up_code00_tt_ua` at tt: one sample at 17.98 uA against
+its typical-corner window of 18..22 uA (the all-corner window, 12..30, holds).
+The VCO figures are the schematic's; the extracted VCO is slower (pex_pvt:
+201.6 MHz at tt with vctrl at vdd - 0.3 V).
+
+## Earlier results (2026-11-05, before the pump fix)
+
+The tables below are from `mc_mismatch.py` (`reports/recorded/mc_*.json`) on
+the netlist before the charge-pump fix (#65). They are kept as the record that
+led to that fix; they do not describe the submitted netlist.
 
 Mismatch only. `Fails` is against the spec bound, with the 95 % Clopper-Pearson interval
 of that corner's failure rate. It is a rate given that corner, not a product yield.
@@ -53,7 +90,7 @@ no spec bound failed (< 3.6 % each):
 
 ## Reading them
 
-- **`cp_updn_mismatch_pct` does not hold its 10 % bound under mismatch at every corner.**
+- **Before the pump fix, `cp_updn_mismatch_pct` did not hold its 10 % bound under mismatch at every corner.** (After it, the worst sample is 8.46 % at ss_pff, above.)
   The bound is written for all corners, and sim_pvt passes it only because it runs with the
   statistics off. Nominal already sits at 8.69 % at ff_pss. The peak is at the edge of the
   vctrl range: at ff_pss nominal it is 1.21 uA at vctrl = 0.3 V against 0.60 uA at
@@ -68,7 +105,7 @@ no spec bound failed (< 3.6 % each):
 - Static phase offset: negative means DN leads. It is the overlap bench's charge at vdd/2,
   with its 1 ns overlap, divided by Icp. The mean is systematic; sigma is the mismatch part.
 
-## mc gate: the two VCO misses at tt (seeds 2, 14) are the bench's kick, not a start failure
+## mc gate, 2026-11-02 (before the pump fix): the two VCO misses at tt (seeds 2, 14) are the bench's kick, not a start failure
 
 The chip-flow mc gate (30 seeds, mismatch on, tt) passes 178/180 overall but 28/30 (93 %) on
 `pll_analog_vco_tb.cir`. Both misses (seed 2 = deck mc1, seed 14 = deck mc13) fail only at the
