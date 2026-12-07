@@ -310,25 +310,33 @@ $\omega_n = \sqrt{I_{cp}K_\text{vco}/(PN\,C_1)}$ and
 $\zeta = \tfrac{R_1}{2}\sqrt{I_{cp}K_\text{vco}C_1/(PN)}$.
 The filter was chosen with this model calibrated at the \SI{100}{MHz} point
 on an earlier transistor-level cell (31 October 2026: $I_{cp}=\SI{18.8}{\micro A}$,
-local $K_\text{vco}=\SI{116}{MHz/V}$). There the loop at $PN=16$ crosses
-over at \SI{585}{kHz}, about $f_\text{ref}/10.7$, safely below the sampling
-limit \cite{gardner}, with \SI{52.6}{\degree} of phase margin,
-$f_n=\SI{416}{kHz}$ and $\zeta=0.71$ (\cref{fig:bode}); phase margin falls
-with $PN$ because the crossover moves down toward the zero. The calibration
-was not redone on the submitted cell. Its own figures are a mean
+local $K_\text{vco}=\SI{116}{MHz/V}$, \SI{585}{kHz} crossover,
+\SI{52.6}{\degree}). Re-calibrated on the submitted cell's schematic
+($I_{cp}=\SI{18.7}{\micro A}$, local $K_\text{vco}=\SI{106}{MHz/V}$), the
+loop at $PN=16$ crosses over at \SI{538}{kHz}, about $f_\text{ref}/11.6$,
+safely below the sampling limit \cite{gardner}, with \SI{51.4}{\degree} of
+phase margin, $f_n=\SI{395}{kHz}$ and $\zeta=0.67$ (\cref{fig:bode}); phase
+margin falls with $PN$ (\SI{55.6}{\degree} at $PN=8$, \SI{38.3}{\degree} at
+$PN=40$) because the crossover moves down toward the zero. The gate's own
+figures for the submitted cell are a mean
 $K_\text{vco}$ of \SI{72.0}{MHz/V} and \SI{46.4}{\degree} of phase margin at
 $PN=16$ after extraction at \code{tt\_27c} (\cref{tab:summary}), and, on the
 schematic at \code{tt\_27c}, \SI{55.3}{\degree} at $PN=8$ and
 \SI{35.5}{\degree} at $PN=40$. A \SI{5}{pF} pad on $v_\text{ctrl}$ adds to
 $C_2$; on the schematic it leaves \SIrange{32.2}{35.2}{\degree} at the
 three typical-transistor corners where it was run (\code{tt\_27c},
-\code{tt\_pss}, \code{tt\_pff}). It was not run on the extracted cell.
+\code{tt\_pss}, \code{tt\_pff}). In closed loop on the submitted cell's
+extraction, with the gate-level digital, the pad leaves lock intact at
+\code{tt\_27c} and \code{ss\_125c\_vm10}: lock in \SI{5.9}{\micro s} and
+\SI{7.0}{\micro s}, re-lock to \SI{150}{MHz} in \SI{3.9}{\micro s} and
+\SI{4.7}{\micro s}, and \SI{1.7}{mV} and \SI{2.9}{mV} of control ripple.
+The extracted small-signal phase margin with the pad was not re-run.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{bode}
 \caption{Open-loop gain and phase from the linear model at its design
-point (\code{tt\_27c}, \SI{100}{MHz}, calibrated on the 31 October cell),
+point (\code{tt\_27c}, \SI{100}{MHz}, calibrated on the submitted cell),
 for three $PN$. Dots: crossover.}
 \label{fig:bode}
 \end{figure}
@@ -505,12 +513,30 @@ Earlier revisions of the cell were also run with a \SI{5}{pF} load on the
 control pad in closed loop and small-signal on the extracted cell, at
 other divider settings ($N=1$, 4 and 5 at a \SI{5}{MHz} reference, and an
 $N=2\to3\to2$ step sequence), with one pump source widened to emulate
-mismatch, and through a free-running jitter estimate. Those runs predate
+mismatch. Those runs predate
 the static divide-by-2, the longer pump devices and the final layout, and
-were not repeated on the submitted revision, so we do not quote them here.
-For the submitted cell the only pad result is the schematic phase margin
-in \cref{sec:loop}, and the only divider setting run in closed loop is
+were not repeated in full on the submitted revision, so we do not quote
+them here. For the submitted cell the pad results are the schematic phase
+margin and the closed-loop runs at two of the six corners in
+\cref{sec:loop}, and the only divider setting run in closed loop is
 $N=2$ with the step to $N=3$.
+
+\subsection{Jitter}
+The free-running jitter estimate was repeated on the submitted cell's
+extraction (\code{analog/jitter/RESULT.md}). Every transistor outside the
+output buffer and divider carries a noise source with the model's own white
+and $1/f$ levels at its bias, the resistors carry thermal noise, and the
+supply is ideal. With $v_\text{ctrl}$ held at the \SI{100}{MHz} point, the
+VCO's period jitter is \SIlist{6.8;7.0;7.7}{ps} rms at \code{tt\_27c},
+\code{ss\_125c\_vm10} and \code{ff\_125c\_vm10} (three 520-period seeds
+each), within seed scatter of the run on the previous layout. Over two VCO
+periods (one \code{vco\_div2} period) it is at most \SI{11.7}{ps}, inside the
+\SI{28.6}{ps} rms that the digital timing budget allows. A linear model of
+the locked loop built from the fitted phase noise gives \SIrange{27}{40}{ps}
+rms integrated from \SI{10}{kHz} to \SI{50}{MHz} without the VCO's $1/f$
+noise and \SIrange{56}{76}{ps} with it; the $1/f$ fit scatters by a factor
+of 2 to 4. The model has no reference, PFD, pump or supply noise, so these
+figures do not bound silicon.
 
 \section{Discussion and limitations}\label{sec:disc}
 \textbf{What this shows.} The evidence is simulation only. It supports
@@ -579,8 +605,8 @@ in at most \SI{7.7}{\micro s} with at most \SI{7.5}{mV} of control ripple
 at all six corners that bound its range, and re-locks to \SI{150}{MHz}
 after a divider step within \SI{4.9}{\micro s}. It has not been
 fabricated. The unresolved electromigration errors, the control pad's load
-(checked only on the schematic), the jitter, which was not simulated on
-this revision, and the settings above \SI{150}{MHz} are the risks to check
+(run in closed loop at two corners only), supply noise, which no simulation here
+includes, and the settings above \SI{150}{MHz} are the risks to check
 first.
 
 \section*{Reproducing this paper}
