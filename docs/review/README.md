@@ -272,12 +272,15 @@ Decision 4 covers it.
    the post-layout VCO topped out at 125.6 MHz, below the 150 MHz the loop
    is stepped to (N 2 to 3 at a 6.25 MHz reference). R_V2I grew from 35 to
    43 um long (`rv2i_l`) and the clamp from 40/2 um to 50/1 um (`w_cl`,
-   `l_cl`), which lifts the ff_pss ceiling to 168.2 MHz.
+   `l_cl`), which lifts the ff_pss ceiling to 168.2 MHz (163.2 MHz on the
+   submitted layout, 184.5 MHz with vctrl at vdd; `pex_pvt.json`,
+   2026-12-01).
    - Evidence: `blocks/pll/analog/netlist/pll_analog.cir` and
      `gen_pll_analog.py` (the sizes); sim_tt, sim_pvt, drc, lvs,
      bench_strength and release pass; `pex_pvt.json` passes all 31 corners;
-     the cosim relocks to 150 MHz at all six bounding corners
-     (`blocks/pll/tb/README.md`).
+     the cosim relocked to 150 MHz at all six bounding corners on that
+     cell (`cosim_cov_150.json`, 2026-11-04; not re-run on the submitted
+     cell; `blocks/pll/tb/README.md`).
    - Cost of undoing it: revert the three sizes and the layout, and the
      150 MHz relock step fails at ff_pss again.
 
