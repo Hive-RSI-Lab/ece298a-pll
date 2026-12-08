@@ -122,7 +122,8 @@ Decision 4 covers it.
    - C2: 43 x 12 um, 2.06 pF. It was a 32 x 32 um MIM, 2.05 pF.
    - Area: 5556 um2 of MOS cap against 11024 um2 of MIM. A MOS cap can't sit
      over the other devices the way the MIM did, though, so the macro grows
-     from 128 x 180 um to 118 x 256 um. It still fits the 1x2 tile.
+     from 128 x 180 um to 118 x 256 um at the time (122 x 299 um on the
+     submitted layout). It still fits the 1x2 tile.
    - The capacitance falls below about 0.5 V on the gate: 3.6 fF/um2 at
      0.3 V, 9% under nominal. That only matters at the bottom of the tuning
      range (vctrl near 0.3 V, the lowest output frequencies). At the 100 MHz
