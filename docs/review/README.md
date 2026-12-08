@@ -278,9 +278,11 @@ Decision 4 covers it.
    - Evidence: `blocks/pll/analog/netlist/pll_analog.cir` and
      `gen_pll_analog.py` (the sizes); sim_tt, sim_pvt, drc, lvs,
      bench_strength and release pass; `pex_pvt.json` passes all 31 corners;
-     the cosim relocked to 150 MHz at all six bounding corners on that
-     cell (`cosim_cov_150.json`, 2026-11-04; not re-run on the submitted
-     cell; `blocks/pll/tb/README.md`).
+     the cosim relocked to 150 MHz at the six bounding corners on that
+     cell (`cosim_corners.json` and the gate-level co-sim, 2026-11-04; the
+     100-150-100 MHz run `cosim_cov_150.json`, 5/5). On the submitted layout
+     the gate-level co-sim relocks to 150 MHz at all six in 3.28 to 4.88 us
+     (`cosim_corners_gl.json`, 2026-12-01; `blocks/pll/tb/README.md`).
    - Cost of undoing it: revert the three sizes and the layout, and the
      150 MHz relock step fails at ff_pss again.
 

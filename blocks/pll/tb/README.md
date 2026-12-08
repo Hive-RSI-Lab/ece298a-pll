@@ -272,7 +272,9 @@ history): 2/2 pass, lock 5.92 / 7.04 us, re-lock to 150 MHz 3.92 / 4.73 us,
 ripple 1.7 / 2.9 mV.
 Small-signal, `layout/pex_pvt.py --extracted <the pad netlist>`
 (`pex_pvt_pad5pf.json`; its "fails" are that bench's no-pad 30 deg floor, which
-it was not written for): minimum 23.9 deg at ff_125c_vp10, 9 of 31 under 30.
+it was not written for; recorded 2026-11-05 on the cell before the static /2
+and the pump fix, not re-run on the submitted cell): minimum 27.8 deg at
+ff_125c_vp10, 6 of 31 under 30, all ff.
 
 **Divider steps, before the V2I/clamp resize** (`cosim_cov.py`, bench
 `cov/test_pll_cov.py`; this run's `cosim_cov.json` has since been replaced by
