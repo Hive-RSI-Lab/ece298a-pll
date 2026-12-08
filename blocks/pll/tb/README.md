@@ -178,9 +178,21 @@ reads are committed in `gl/`; `--snapshot` refreshes them from a new harden.
 
     $CHIP_FLOW_HOME/bin/eda python blocks/pll/tb/cosim_gl.py   # ~40-50 min, 6 corners side by side
 
+The current record, 2026-12-01, on the submitted analog layout (#68), SDF by
+process and nearest temperature (`../reports/recorded/cosim_corners_gl.json`,
+6/6 pass, all six bounding corners):
+
+| Corner | SDF | Lock | Relock to 150 MHz | f_vco (MHz) | vctrl p-p, last 10 us (mV) | static phase offset (ns) |
+|---|---|---|---|---|---|---|
+| ss_125c_vm10 | ss_125C | 6.24 us | 4.09 us | 99.998 | 7.5 | 3.27 |
+| ff_m40c_vm10 | ff_n40C | 4.16 us | 3.28 us | 99.999 | 4.8 | 0.92 |
+| ff_125c_vp10 | ff_125C | 4.96 us | 3.60 us | 100.000 | 6.5 | 1.08 |
+| ss_m40c_vm10 | ss_n40C | 5.60 us | 3.77 us | 100.000 | 5.1 | 2.41 |
+| ss_125c_vp10 | ss_125C | 6.88 us | 4.25 us | 99.998 | 7.3 | 3.16 |
+| ff_pss | ff_n40C | 7.68 us | 4.88 us | 100.001 | 2.8 | 1.01 |
+
 Re-run 2026-11-04 on the V2I/clamp resize, SDF by process and nearest
-temperature (`../reports/recorded/cosim_corners_gl.json`, 6/6 pass, all six
-bounding corners):
+temperature (overwritten in the same record by the run above):
 
 | Corner | Lock | Relock to 150 MHz | f_vco, GL (MHz) | vctrl p-p, RTL / GL (mV) | static phase offset, GL (ns) |
 |---|---|---|---|---|---|
@@ -190,6 +202,18 @@ bounding corners):
 | ss_m40c_vm10 | 5.12 us | 3.61 us | 100.0004 | 12.3 / 4.6 | 2.37 |
 | ss_125c_vm10 | 5.76 us | 3.93 us | 100.0005 | 9.7 / 13.9 | 3.17 |
 | ss_125c_vp10 | 6.56 us | 4.09 us | 100.0000 | 16.1 / 15.0 | 3.29 |
+
+The static phase offset column is clk_fb's rise minus the nearest clk rise,
+read at the tile's clk pin and at uo_out[1] (test_pll_cosim.py). The loop
+lines the edges up at the PFD's two flops instead, so the column includes
+the clock-buffer delays between those flops and the two probe points. From
+the SDF each corner ran with, that part is 0.76 to 1.06 ns at ff and 1.76 to
+2.43 ns at ss, 73 to 98 % of the 2026-12-01 column
+(`python3 clock_tree_offset.py`). The rest, 0.02 to 0.25 ns at ff and 0.65
+to 0.84 ns at ss, is not broken down further. The pump is part of it: on its
+own bench its offset at lock is under 0.1 ns (issue #62,
+`../analog/reports/recorded/spo_pex.json`), but in the loop a 5 to 6 % pump
+skew moves the offset by 0.1 to 0.4 ns (the skewed-pump table below).
 
 The earlier runs, before the resize:
 
@@ -212,7 +236,8 @@ The RTL run on the same cell and the same 0.25 ns grid still misses at
 ff_pss and ff_m40c_vm10. So the finer grid H1 found was not enough on its own
 after #48. What removes the kicks is the gate-level PFD: its reset path
 has a real delay, so both pumps are on together for a short pulse every
-cycle (the ~0.9 ns static phase offset is that pulse and the pump mismatch).
+cycle. (The ~0.9 ns static phase offset in these tables is mostly clock
+tree, not that pulse: see the note under the 2026-11-04 table.)
 With the RTL's zero-delay reset there is no overlap and no reset pulse. One
 pump fires alone for whatever phase error is left, rounded to the sync grid,
 and that lone current through R1 is the 20-27 mV spike. Sampled at the

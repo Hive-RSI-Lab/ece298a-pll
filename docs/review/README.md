@@ -126,7 +126,8 @@ Decision 4 covers it.
    - The capacitance falls below about 0.5 V on the gate: 3.6 fF/um2 at
      0.3 V, 9% under nominal. That only matters at the bottom of the tuning
      range (vctrl near 0.3 V, the lowest output frequencies). At the 100 MHz
-     point, vctrl is about 1.6 V.
+     point vctrl is about 1.6 V on the schematic and 1.97 V on the submitted
+     layout at tt (1.56 to 2.46 V over the six bounding corners).
    - Results at each corner, before and after, are in the table below.
      Undoing it means another way to get 20 pF without Metal5, and none is
      as small.
@@ -235,8 +236,9 @@ Decision 4 covers it.
    `test/test.py`, and the top gates in `blocks/pll/reports/recorded/`.
    Undoing it is one line in `interface.yaml` and a re-harden.
 
-7. **A TSPC divide-by-2 inside the analog macro (a change to the netlist you
-   signed off at H1; 2026-10-31, issue #48).** Digital issue 8 (decision 2)
+7. **A divide-by-2 inside the analog macro, first TSPC and since 2026-11-10
+   a static master-slave flop (a change to the netlist you signed off at H1;
+   2026-10-31, issue #48).** Digital issue 8 (decision 2)
    closed at the slow corner only by a few ps, with no margin, because a
    library flop had to toggle at the VCO's ceiling. Now a 9-transistor TSPC
    flop with D tied to its own output divides the VCO by 2 inside the macro,
@@ -332,6 +334,8 @@ On the submitted commit:
    #72 on 2026-12-01, but em_ir is still recorded FAIL after it.
 2. Your review of the layout sign-off H2-a9fad5 (decision 1) and of the
    decisions above.
-3. Issue #62 (the pump's net offset at mid-range vctrl) was measured before
-   the pump fix and has not been re-measured; issue #66 (13 standby holds not
-   yet declared in `spec.yaml`) is open.
+3. Issue #62 (the pump's net offset at mid-range vctrl): re-measured on the
+   submitted layout (PR #78, `analog/reports/recorded/spo_pex.json`), 75 to
+   97 ps at the lock point and 66 to 129 ps at mid-range at tt and ff, above
+   the ±30 ps target, so it stays open. Issue #66 (13 standby holds not yet
+   declared in `spec.yaml`) is open.

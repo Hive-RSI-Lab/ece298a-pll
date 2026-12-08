@@ -12,7 +12,11 @@ $CHIP_FLOW_HOME/engine/scripts/gate.py` in place of `chip-flow gate`. The
 commands without chip-flow (the RTL test, klayout, gtkwave) need only those
 tools. Run them from the repository's root.
 
-**31 of 31 gates pass on their last recorded run.** .
+**31 of 32 gates pass on their last recorded run** (1 fail).
+
+A failing gate here is not waived. Because analog `em_ir` fails, chip-flow's analog
+release record (`blocks/pll/analog/reports/recorded/gate-release.json`) fails too, on that
+one record; see decision 12 in `docs/review/README.md`.
 
 ## Spec and split
 
@@ -40,7 +44,7 @@ tools. Run them from the repository's root.
 | holdout (digital) | tests the RTL was not written against pass | pass | 7 of 7 tests pass | 2026-11-03 | `blocks/pll/digital/holdout/`<br>`chip-flow gate --gate holdout --skill vde --workspace blocks/pll/digital` |
 | cover (digital) | the tests reach every line and toggle | pass | line 100%, toggle 100% | 2026-11-03 | `chip-flow gate --gate cover --skill vde --workspace blocks/pll/digital` |
 | mutate (digital) | the tests catch planted RTL faults | pass | 16 of 16 RTL mutants killed (3 equivalent, ruled) | 2026-11-03 | `chip-flow gate --gate mutate --skill vde --workspace blocks/pll/digital` |
-| formal (digital) | the requirements' properties hold in the formal model | pass | 0 properties hold to depth 20, 6 proven unbounded, 8 cover points; 0 fail | 2026-11-03 | `blocks/pll/digital/formal/`<br>`chip-flow gate --gate formal --skill vde --workspace blocks/pll/digital` |
+| formal (digital) | the requirements' properties hold in the formal model | pass | 6 properties proven unbounded, 8 cover points reached; 0 fail | 2026-11-03 | `blocks/pll/digital/formal/`<br>`chip-flow gate --gate formal --skill vde --workspace blocks/pll/digital` |
 
 ## Digital standalone hardening
 
@@ -48,7 +52,7 @@ tools. Run them from the repository's root.
 |---|---|---|---|---|---|
 | synth (digital) | the RTL synthesises to GF180 standard cells | pass | 112 cells, gf180mcu_fd_sc_mcu7t5v0 | 2026-11-03 | `chip-flow gate --gate synth --skill vde --workspace blocks/pll/digital` |
 | harden (digital) | the digital half places and routes on its own | pass | 1495 instances, setup WNS 2.75 ns, hold WNS 0.49 ns | 2026-11-03 | `chip-flow gate --gate harden --skill vde --workspace blocks/pll/digital` |
-| timing (digital) | setup and hold meet with the VCO clock at 2.7 ns, every STA corner | pass | worst setup 2.75 ns at max_ss_125C_3v00; hold >= 0.49 ns everywhere | 2026-11-03 | issue 8 in `blocks/pll/digital/state.json`; GOALS.md's digital issue 8 goal<br>`chip-flow gate --gate timing --skill vde --workspace blocks/pll/digital` |
+| timing (digital) | setup and hold meet with the analog macro's VCO/2 clock (timed at 5.4 ns, 7.5 ns at ss), every STA corner | pass | worst setup 2.75 ns at max_ss_125C_3v00; hold >= 0.49 ns everywhere | 2026-11-03 | issue 8 in `blocks/pll/digital/state.json`; GOALS.md's digital issue 8 goal<br>`chip-flow gate --gate timing --skill vde --workspace blocks/pll/digital` |
 | drc (digital) | the digital layout is DRC clean | pass | magic 0, klayout 0 violations | 2026-11-03 | `chip-flow gate --gate drc --skill vde --workspace blocks/pll/digital` |
 | lvs (digital) | the digital layout matches its netlist | pass | layout matches the netlist | 2026-11-03 | `chip-flow gate --gate lvs --skill vde --workspace blocks/pll/digital` |
 | glsim (digital) | the tests pass on the gate-level netlist, with and without delays | pass | functional 18/18, sdf 18/18 | 2026-11-03 | `chip-flow gate --gate glsim --skill vde --workspace blocks/pll/digital` |
@@ -69,7 +73,8 @@ tools. Run them from the repository's root.
 | drc (analog) | the analog layout is DRC clean | pass | klayout: 0 violations | 2026-12-01 | `klayout blocks/pll/analog/layout/pll_analog.gds`<br>`chip-flow gate --gate drc --skill ade --workspace blocks/pll/analog` |
 | lvs (analog) | the analog layout matches the signed-off netlist | pass | layout matches the netlist | 2026-12-01 | `blocks/pll/analog/layout/gen_pll_analog.py` draws it<br>`chip-flow gate --gate lvs --skill ade --workspace blocks/pll/analog` |
 | pex_sim (analog) | the benches run on the extracted netlist at typical | pass | tt extracted: Icp 18.6 uA, Kvco 72.0 MHz/V, fmax 201.6 MHz; 1750 parasitic C | 2026-12-01 | `chip-flow gate --gate pex_sim --skill ade --workspace blocks/pll/analog` |
-| pex_pvt (analog) | the extracted netlist meets its post-layout bounds at every corner | pass | 31 of 31 corners pass their post-layout bounds | - | every measure at every corner: `blocks/pll/analog/reports/recorded/pex_pvt.json`<br>`chip-flow eda python blocks/pll/analog/layout/pex_pvt.py --workspace blocks/pll/analog --out blocks/pll/analog/reports/recorded/pex_pvt.json` |
+| pex_pvt (analog) | the extracted netlist meets its post-layout bounds at every corner | pass | 31 of 31 corners pass their post-layout bounds | 2026-12-01 | every measure at every corner: `blocks/pll/analog/reports/recorded/pex_pvt.json`<br>`chip-flow eda python blocks/pll/analog/layout/pex_pvt.py --workspace blocks/pll/analog --out blocks/pll/analog/reports/recorded/pex_pvt.json` |
+| em_ir (analog) | no wire or via carries more than its electromigration limit, and the IR drop is in bound | **FAIL** | 2023 flags (a wire or via array over its current limit); worst IR drop vdd 35.1 mV, vss 4.4 mV against 66.0 mV; vdd @ tt_m40c_vm10: the 1-cut array on GDS layer 33/0 at (16.59, 43.84)-(16.81, 44.06) um carries up to 0.246 mA, 0.246 mA a cut, over the ... | 2026-12-01 | what is flagged, and why part of it is the checker's: `blocks/pll/analog/reports/em_ir-notes.md` (decision 12 in `docs/review/README.md`)<br>`chip-flow gate --gate em_ir --skill ade --workspace blocks/pll/analog` |
 
 ## Full tile (Tiny Tapeout submission shape)
 
