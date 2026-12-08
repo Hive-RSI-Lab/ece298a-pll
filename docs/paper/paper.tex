@@ -330,7 +330,11 @@ extraction, with the gate-level digital, the pad leaves lock intact at
 \code{tt\_27c} and \code{ss\_125c\_vm10}: lock in \SI{5.9}{\micro s} and
 \SI{7.0}{\micro s}, re-lock to \SI{150}{MHz} in \SI{3.9}{\micro s} and
 \SI{4.7}{\micro s}, and \SI{1.7}{mV} and \SI{2.9}{mV} of control ripple.
-The extracted small-signal phase margin with the pad was not re-run.
+Small-signal on the submitted cell's extraction with the \SI{5}{pF} added
+on $v_\text{ctrl}$ (re-run 8 December 2026), the phase margin at $PN=16$ is
+\SI{32.4}{\degree} at \code{tt\_27c} and at least \SI{27.4}{\degree} at
+all 31 corners; the seven corners under \SI{30}{\degree} are all fast-fast,
+the lowest \code{ff\_125c\_vp10}.
 
 \begin{figure}[t]
 \centering
@@ -526,9 +530,9 @@ mismatch. Those runs predate
 the static divide-by-2, the longer pump devices and the final layout, and
 were not repeated in full on the submitted revision, so we do not quote
 them here. For the submitted cell the pad results are the schematic phase
-margin and the closed-loop runs at two of the six corners in
-\cref{sec:loop}, and the only divider setting run in closed loop is
-$N=2$ with the step to $N=3$.
+margin, the extracted phase margin at all 31 corners and the closed-loop
+runs at two of the six corners in \cref{sec:loop}, and the only divider
+setting run in closed loop is $N=2$ with the step to $N=3$.
 
 \subsection{Jitter}
 The free-running jitter estimate was repeated on the submitted cell's

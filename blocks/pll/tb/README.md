@@ -272,9 +272,11 @@ history): 2/2 pass, lock 5.92 / 7.04 us, re-lock to 150 MHz 3.92 / 4.73 us,
 ripple 1.7 / 2.9 mV.
 Small-signal, `layout/pex_pvt.py --extracted <the pad netlist>`
 (`pex_pvt_pad5pf.json`; its "fails" are that bench's no-pad 30 deg floor, which
-it was not written for; recorded 2026-11-05 on the cell before the static /2
-and the pump fix, not re-run on the submitted cell): minimum 27.8 deg at
-ff_125c_vp10, 6 of 31 under 30, all ff.
+it was not written for), re-run on 2026-12-08 on the submitted cell's
+extraction with one line added (`cpad_vctrl_ua0 vctrl vss 5p`): minimum
+27.4 deg at ff_125c_vp10, 32.4 deg at tt_27c, 7 of 31 under 30, all ff. The
+2026-11-05 run on the cell before the static /2 and the pump fix (27.8 deg,
+6 of 31) is in git history.
 
 **Divider steps, before the V2I/clamp resize** (`cosim_cov.py`, bench
 `cov/test_pll_cov.py`; this run's `cosim_cov.json` has since been replaced by
@@ -399,6 +401,11 @@ Results:
   So the false lock from the rail is a model artefact. With
   `--t-lim-ns 0.5` this script locks from the rail at every point. Output:
   `../reports/recorded/false_lock_pex.json`.
+  These runs used the cell at 5570fc8; PR #65 (merged 2026-11-30) then
+  replaced the TSPC with a static master-slave /2 (0.40 to 0.44 ns
+  clock-to-output at tt on the schematic, `../../../docs/paper/paper.tex`; the
+  circuit is `../analog/spec/topology.md` section 8), and this sweep was
+  not rerun on it.
 
       $CHIP_FLOW_HOME/bin/eda python blocks/pll/analog/falselock/false_lock_pex.py [--bench rail|div|burst]
 - **Closed loop from the rail, extracted cell (2026-11-26).**
