@@ -19,7 +19,7 @@ at code 00 measured on the extracted layout at the typical corner), a passive
 loop filter, a current-starved five-stage ring VCO and a static divide-by-2.
 After layout (parasitic extraction, control voltage 0.3 V to VDD − 0.3 V),
 the VCO covers about 12.3 to 159.7 MHz at every process, voltage and
-temperature corner, and 7.2 to 201 MHz at the typical corner. Pick N and
+temperature corner, and 7.2 to 201.6 MHz at the typical corner. Pick N and
 the reference so that 8 × N × f_ref falls in that range. The nominal point
 is 6.25 MHz × 16 = 100 MHz. The loop filter's control voltage leaves the
 tile on `ua[0]`, and `ua[1]` takes an optional external bias resistor.

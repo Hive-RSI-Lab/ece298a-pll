@@ -6,7 +6,9 @@ VCO starving current - is a mirror ratio off one reference). The ring VCO,
 V-to-I, loop filter, switches and enable logic have no library template; they
 are declared here device by device (see OPEN in the P2 report). No standard
 cells (`split_devices` is empty). Models: `nfet_03v3`, `pfet_03v3`,
-`ppolyf_u`, `cap_mim_2f0ff` from gf180mcuD `sm141064.spice`.
+`ppolyf_u`, `cap_nmos_03v3_b` from gf180mcuD `sm141064.spice` (the loop
+filter was `cap_mim_2f0ff` until 2026-10-30: a MIM cap's top plate is Metal5,
+which Tiny Tapeout forbids; decision 0 in `docs/review/README.md`).
 
 ## Subckt and pin order
 
@@ -132,10 +134,12 @@ connections. Gate load added to `vctrl` is one PMOS gate (fF), no DC path,
 so vctrl_leak_off_na and the loop-filter poles are untouched.
 
 ### 4. Loop filter
-- `R1`: ppolyf_u, `vctrl` -> `vfilt`, ~26 kOhm (150 um; was 22 kOhm, raised 09-29 for PM >= 45 deg).
-- `C1`: cap_mim_2f0ff, `vfilt` -> vss, ~20 pF (100 x 100 um: the area risk).
-- `C2`: cap_mim_2f0ff, `vctrl` -> vss, ~2 pF, sized with the ua[0] pad
-  (up to 5 pF) in parallel.
+- `R1`: ppolyf_u, `vctrl` -> `vfilt`, ~27 kOhm (27.0 kOhm in the loop
+  model's calibration; 150 um; was 22 kOhm, raised 09-29 for PM >= 45 deg).
+- `C1`: cap_nmos_03v3_b, `vfilt` -> vss, 20.1 pF (12 units of 35 x 12 um; was
+  a 100 x 100 um MIM until 2026-10-30).
+- `C2`: cap_nmos_03v3_b, `vctrl` -> vss, 2.06 pF (43 x 12 um), with the ua[0]
+  pad (up to 5 pF) in parallel.
 
 ### 5. VCO control: V-to-I with floor current
 - `MN_V2I`: gate `vctrl`, source `vs`, drain `vi`. `R_V2I`: ppolyf_u,
@@ -218,7 +222,8 @@ Charge pump:
 - Overlap charge: Q = (Iup - Idn) x 1 ns + (C_up_s x dV_up_s - C_dn_s x
   dV_dn_s); bound 10 fC. Switch nodes up_s/dn_s must be minimum area.
 - Off leak (<= 1 nA at 125 C): MP_UP and MN_DN at minimum W, L above
-  minimum; MIM leak is ~1e-14 S for 20 pF (negligible).
+  minimum; the off-leak bench measures with the MOS loop-filter caps in
+  place (a 20 pF MIM leaked ~1e-14 S, negligible).
 
 Dump-node buffer (diff_pair.sp header, square law, starting point only):
 - gm = sqrt(2 u_p Cox (W/L) Itail/2) per input device; loop gain in
@@ -261,7 +266,7 @@ Loop filter / open loop (ideal 1/(P N) divider):
   (1 + s R1 C1 C2/(C1 + C2))).
 - wn = sqrt(Icp Kvco / (P N C1)),  zeta = (R1/2) sqrt(Icp Kvco C1 / (P N)).
   Icp 20 uA, Kvco 2 pi 100 MHz/V, P N = 16, C1 20 pF -> fn ~ 400 kHz,
-  R1 ~ 26 kOhm -> zeta ~ 0.65. C2 (+ pad) <= C1/10 for PM >= 45 deg
+  R1 ~ 27 kOhm -> zeta ~ 0.65. C2 (+ pad) <= C1/10 for PM >= 45 deg
   without pad; with 5 pF pad PM ~ 32 deg (warning-level measure).
 
 VCO:

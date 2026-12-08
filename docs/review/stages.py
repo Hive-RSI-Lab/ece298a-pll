@@ -12,6 +12,7 @@ after any gate's recorded result changes.
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -70,8 +71,9 @@ def h_mutate(r):
 
 def h_formal(r):
     x = r["facts"]
-    return f"{len(x['bounded'])} properties hold to depth {x['depth']}, {len(x['proven'])} proven unbounded, " \
-        f"{len(x['cover_points'])} cover points; {len(x['failed'])} fail"
+    bounded = f"{len(x['bounded'])} properties hold to depth {x['depth']}, " if x['bounded'] else ""
+    return f"{bounded}{len(x['proven'])} properties proven unbounded, " \
+        f"{len(x['cover_points'])} cover points reached; {len(x['failed'])} fail"
 
 
 def h_tests(r):
@@ -126,6 +128,14 @@ def h_pex_pvt(r):
     n = len(x["swept"]) if isinstance(x.get("swept"), list) else x.get("swept")
     bad = len(r.get("failing") or [])
     return f"{(n or 0) - bad} of {n} corners pass their post-layout bounds"
+
+
+def h_em_ir(r):
+    x = r["facts"]
+    ir = x.get("ir_worst_mv") or {}
+    drop = ", ".join(f"{k} {f(v)} mV" for k, v in sorted(ir.items()))
+    return f"{r.get('failing_count', len(r.get('failing') or []))} flags (a wire or via array over its current limit); " \
+        f"worst IR drop {drop} against {f(x['ir_bound_mv'])} mV"
 
 
 def h_cosim(r):
@@ -195,7 +205,7 @@ STAGES = [
     ("Digital standalone hardening", [
         ("digital", "synth", "the RTL synthesises to GF180 standard cells", h_synth, None),
         ("digital", "harden", "the digital half places and routes on its own", h_harden, None),
-        ("digital", "timing", "setup and hold meet with the VCO clock at 2.7 ns, every STA corner", h_timing,
+        ("digital", "timing", "setup and hold meet with the analog macro's VCO/2 clock (timed at 5.4 ns, 7.5 ns at ss), every STA corner", h_timing,
          "issue 8 in `blocks/pll/digital/state.json`; GOALS.md's digital issue 8 goal"),
         ("digital", "drc", "the digital layout is DRC clean", h_drc, None),
         ("digital", "lvs", "the digital layout matches its netlist", h_lvs, None),
@@ -223,6 +233,9 @@ STAGES = [
         ("analog", "pex_sim", "the benches run on the extracted netlist at typical", h_pex_sim, None),
         ("analog", "pex_pvt", "the extracted netlist meets its post-layout bounds at every corner", h_pex_pvt,
          "every measure at every corner: `blocks/pll/analog/reports/recorded/pex_pvt.json`"),
+        ("analog", "em_ir", "no wire or via carries more than its electromigration limit, and the IR drop is in bound",
+         h_em_ir, "what is flagged, and why part of it is the checker's: "
+         "`blocks/pll/analog/reports/em_ir-notes.md` (decision 12 in `docs/review/README.md`)"),
     ]),
     ("Full tile (Tiny Tapeout submission shape)", [
         ("top", "top_harden", "the digital half hardens around the analog macro into one tile", h_top_harden,
@@ -242,6 +255,17 @@ def recorded(ws: str, gate: str):
     return load(d / "reports" / "recorded" / f"gate-{gate}.json"), d
 
 
+def committed(d: Path, gate: str) -> str:
+    """The date the record was last committed, for records that carry no timestamp."""
+    name = f"{gate}.json" if gate in ("pex_pvt", "cosim_corners", "cosim_corners_gl") else f"gate-{gate}.json"
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", str(d / "reports" / "recorded" / name)],
+                             cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return out
+
+
 def state_last(d: Path, gate: str):
     st = load(d / "state.json") or {}
     return ((st.get("gates") or {}).get(gate) or {}).get("last") or {}
@@ -257,10 +281,15 @@ def waived(d: Path, gate: str) -> str:
     return f" (waived, pending your review: `{d.relative_to(ROOT)}/reports/waivers.json`)" if items else ""
 
 
+def clip(msg: str, n: int = 140) -> str:
+    """A failing message cut at a word, not mid-number."""
+    return msg if len(msg) <= n else msg[:n].rsplit(" ", 1)[0].rstrip(",;:") + " ..."
+
+
 def row(ws: str, gate: str, shows: str, head, see) -> tuple[str, str]:
     r, d = recorded(ws, gate)
     last = state_last(d, gate)
-    when = (last.get("ts") or (r or {}).get("ts") or "")[:10] or "-"
+    when = (last.get("ts") or (r or {}).get("ts") or "")[:10] or committed(d, gate) or "-"
     if r is None:
         status, line = "not run", ""
     else:
@@ -269,7 +298,7 @@ def row(ws: str, gate: str, shows: str, head, see) -> tuple[str, str]:
             line = head(r) if head else ""
         except (KeyError, TypeError, ValueError, ZeroDivisionError):
             line = ""
-        msgs = [str(x.get("msg") or x.get("kind"))[:140].replace("\n", " ").replace("|", "/")
+        msgs = [clip(str(x.get("msg") or x.get("kind"))).replace("\n", " ").replace("|", "/")
                 for x in (r.get("failing") or [])[:1 if line else 2]]
         if status != "pass" and msgs:
             line = "; ".join(m for m in [line] + msgs if m)
@@ -334,8 +363,14 @@ def render() -> str:
         body.append("")
     signs = human("analog") + human("digital") + human("top")
     total = sum(tally.values())
-    lines += [f"**{tally.get('pass', 0)} of {total} gates pass on their last recorded run.** "
-              + ", ".join(f"{n} {s}" for s, n in sorted(tally.items()) if s != "pass") + ".", ""]
+    rest = ", ".join(f"{n} {s}" for s, n in sorted(tally.items()) if s != "pass")
+    lines += [f"**{tally.get('pass', 0)} of {total} gates pass on their last recorded run**"
+              + (f" ({rest})." if rest else "."), ""]
+    em, _ = recorded("analog", "em_ir")
+    if (em or {}).get("status") == "fail":
+        lines += ["A failing gate here is not waived. Because analog `em_ir` fails, chip-flow's analog",
+                  "release record (`blocks/pll/analog/reports/recorded/gate-release.json`) fails too, on that",
+                  "one record; see decision 12 in `docs/review/README.md`.", ""]
     lines += body
     lines += ["## Your sign-offs", "",
               "The engine stops at each sign-off for you. A pending one is not taken as",

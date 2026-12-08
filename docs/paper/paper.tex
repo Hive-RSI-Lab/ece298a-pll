@@ -482,9 +482,18 @@ settles with $v_\text{ctrl}$ at \SI{2.43}{V}, and \code{ss\_125c\_vp10}
 (lowest $K_\text{vco}$) settles highest, at \SI{2.46}{V}. The ripple on
 $v_\text{ctrl}$ over the last \SI{10}{\micro s} before the step is
 2.8--\SI{7.5}{mV} peak-to-peak; sampled at reference edges only, it is
-0.39--\SI{0.97}{mV}. The static phase offset is \SIrange{0.92}{1.08}{ns}
-at the ff corners and \SIrange{2.41}{3.27}{ns} at the ss corners: the
-PFD's reset pulse plus pump mismatch.
+0.39--\SI{0.97}{mV}. The static phase offset, read between the tile's
+\code{clk} pin and \code{clk\_fb} on \code{uo\_out[1]}, is
+\SIrange{0.92}{1.08}{ns} at the ff corners and \SIrange{2.41}{3.27}{ns}
+at the ss corners. Most of it is clock tree, not loop error: the loop lines
+the edges up at the PFD's two flops, and the SDF's buffer delays between
+those flops and the two probe points come to 0.76--\SI{1.06}{ns} at ff and
+1.76--\SI{2.43}{ns} at ss, 73--98\,\% of the offset
+(\code{tb/clock\_tree\_offset.py}). The rest, 0.02--\SI{0.25}{ns} at ff
+and 0.65--\SI{0.84}{ns} at ss, has not been broken down further. The
+pump is part of it: alone on its bench its offset is under \SI{0.1}{ns}
+(below), but in the loop a 5--6\,\% pump skew moves the offset by
+0.1--\SI{0.4}{ns}, so its closed-loop share may be larger.
 
 \begin{figure}[t]
 \centering
@@ -574,9 +583,11 @@ check still records FAIL after it). IR drop is within bound (worst \SI{35.1}{mV}
 $V_{DD}$ against \SI{66}{mV}). The design was submitted with this open;
 it is a reliability risk, not a functional one in these simulations.
 
-\textbf{Open issues.} The pump's static offset at \code{tt\_27c} is under
-investigation (issue \#62); its size has not been confirmed by a recorded
-run. A false lock seen with $v_\text{ctrl}$ at the rail has been traced to
+\textbf{Open issues.} The pump's own static offset (issue \#62), the
+phase error that nulls its net charge with UP and DN on together, was
+re-measured on the submitted cell: 75--\SI{97}{ps} at the lock point and
+66--\SI{129}{ps} at mid-range $v_\text{ctrl}$ at tt and ff, above the
+$\pm\SI{30}{ps}$ target, so the issue stays open. A false lock seen with $v_\text{ctrl}$ at the rail has been traced to
 a model artefact (\#63). The thirteen standby and trim holds are in the
 netlist and layout but not yet in the block's specification (\#66), and
 are not mutated by the bench-strength check.

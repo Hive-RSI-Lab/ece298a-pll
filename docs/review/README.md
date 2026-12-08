@@ -122,11 +122,13 @@ Decision 4 covers it.
    - C2: 43 x 12 um, 2.06 pF. It was a 32 x 32 um MIM, 2.05 pF.
    - Area: 5556 um2 of MOS cap against 11024 um2 of MIM. A MOS cap can't sit
      over the other devices the way the MIM did, though, so the macro grows
-     from 128 x 180 um to 118 x 256 um. It still fits the 1x2 tile.
+     from 128 x 180 um to 118 x 256 um at the time (122 x 299 um on the
+     submitted layout). It still fits the 1x2 tile.
    - The capacitance falls below about 0.5 V on the gate: 3.6 fF/um2 at
      0.3 V, 9% under nominal. That only matters at the bottom of the tuning
      range (vctrl near 0.3 V, the lowest output frequencies). At the 100 MHz
-     point, vctrl is about 1.6 V.
+     point vctrl is about 1.6 V on the schematic and 1.97 V on the submitted
+     layout at tt (1.56 to 2.46 V over the six bounding corners).
    - Results at each corner, before and after, are in the table below.
      Undoing it means another way to get 20 pF without Metal5, and none is
      as small.
@@ -235,8 +237,9 @@ Decision 4 covers it.
    `test/test.py`, and the top gates in `blocks/pll/reports/recorded/`.
    Undoing it is one line in `interface.yaml` and a re-harden.
 
-7. **A TSPC divide-by-2 inside the analog macro (a change to the netlist you
-   signed off at H1; 2026-10-31, issue #48).** Digital issue 8 (decision 2)
+7. **A divide-by-2 inside the analog macro, first TSPC and since 2026-11-10
+   a static master-slave flop (a change to the netlist you signed off at H1;
+   2026-10-31, issue #48).** Digital issue 8 (decision 2)
    closed at the slow corner only by a few ps, with no margin, because a
    library flop had to toggle at the VCO's ceiling. Now a 9-transistor TSPC
    flop with D tied to its own output divides the VCO by 2 inside the macro,
@@ -269,12 +272,17 @@ Decision 4 covers it.
    the post-layout VCO topped out at 125.6 MHz, below the 150 MHz the loop
    is stepped to (N 2 to 3 at a 6.25 MHz reference). R_V2I grew from 35 to
    43 um long (`rv2i_l`) and the clamp from 40/2 um to 50/1 um (`w_cl`,
-   `l_cl`), which lifts the ff_pss ceiling to 168.2 MHz.
+   `l_cl`), which lifts the ff_pss ceiling to 168.2 MHz (163.2 MHz on the
+   submitted layout, 184.5 MHz with vctrl at vdd; `pex_pvt.json`,
+   2026-12-01).
    - Evidence: `blocks/pll/analog/netlist/pll_analog.cir` and
      `gen_pll_analog.py` (the sizes); sim_tt, sim_pvt, drc, lvs,
      bench_strength and release pass; `pex_pvt.json` passes all 31 corners;
-     the cosim relocks to 150 MHz at all six bounding corners
-     (`blocks/pll/tb/README.md`).
+     the cosim relocked to 150 MHz at the six bounding corners on that
+     cell (`cosim_corners.json` and the gate-level co-sim, 2026-11-04; the
+     100-150-100 MHz run `cosim_cov_150.json`, 5/5). On the submitted layout
+     the gate-level co-sim relocks to 150 MHz at all six in 3.28 to 4.88 us
+     (`cosim_corners_gl.json`, 2026-12-01; `blocks/pll/tb/README.md`).
    - Cost of undoing it: revert the three sizes and the layout, and the
      150 MHz relock step fails at ff_pss again.
 
@@ -332,6 +340,8 @@ On the submitted commit:
    #72 on 2026-12-01, but em_ir is still recorded FAIL after it.
 2. Your review of the layout sign-off H2-a9fad5 (decision 1) and of the
    decisions above.
-3. Issue #62 (the pump's net offset at mid-range vctrl) was measured before
-   the pump fix and has not been re-measured; issue #66 (13 standby holds not
-   yet declared in `spec.yaml`) is open.
+3. Issue #62 (the pump's net offset at mid-range vctrl): re-measured on the
+   submitted layout (PR #78, `analog/reports/recorded/spo_pex.json`), 75 to
+   97 ps at the lock point and 66 to 129 ps at mid-range at tt and ff, above
+   the ±30 ps target, so it stays open. Issue #66 (13 standby holds not yet
+   declared in `spec.yaml`) is open.

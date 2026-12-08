@@ -46,7 +46,11 @@ control decoding are digital and outside this cell.
    <= 0.15 ns at 333 MHz. Since 2026-10-31 (issue #48) `vco_out` is
    internal: it clocks the macro's static /2, whose output `vco_div2` is the
    pin the digital half takes, so the digital side is timed at half the
-   VCO's ceiling (section 8 of topology.md).
+   VCO's ceiling (section 8 of topology.md). The figures in this item are
+   the October estimates. On the submitted layout the typical range is about
+   7.2 to 201.6 MHz, the post-layout ceilings at vctrl = vdd are 177.1 to
+   289.8 MHz, and `vco_div2` is timed at 5.4 ns (7.5 ns at ss), twice each
+   process's ceiling period with margin.
 4. **Bias.** One reference current for pump mirror and VCO. `bias_ref` goes
    to pad `ua[1]` for an optional external resistor to ground; the cell must
    work with `ua[1]` floating (internal default bias) and survive probe /
@@ -88,7 +92,7 @@ The brief asks for typ/fast/slow process, supply +-10 %, -40 to 125 C:
 `ss_pff` (ss, 125 C, -10 %, fast R and C) and `ff_pss` (ff, -40 C, +10 %,
 slow R and C) through the grid's `extra`. The engine appends `tt_pss` and
 `tt_pff` (typical transistors at each RC extreme) because the netlist uses
-poly resistors and MIM caps: 31 corners. Names follow `corners.py`: `tt_27c`,
+poly resistors (and, until 2026-10-30, MIM caps; the loop filter is MOS caps now): 31 corners. Names follow `corners.py`: `tt_27c`,
 `ss_125c_vm10`, `ff_m40c_vp10` (the brief's ff_n40C_3v60), etc.
 
 ### Measures (ngspice)
@@ -227,6 +231,16 @@ reading: ss 263.3 MHz (ss_pff), tt 290.7 (tt_pff), ff 299.5
 (ff_m40c_vm10), all under 370. At ff_pss the ceiling is 126.4 MHz, so
 post-layout the PLL keeps lock points up to about 120 MHz there, not 150;
 the 100 MHz nominal point stays inside every corner's band.
+
+*Superseded by the submitted layout.* The figures in this revision are the
+October layout's. The netlist changed three times after it (the larger V2I
+resistor and clamp, decision 8 in `docs/review/README.md`; the static /2;
+the pump fix, decision 11), and on the submitted layout (18f129f,
+`reports/recorded/pex_pvt.json`, 2026-12-01) all 31 corners pass with: phase
+margin 39.77 (ff_125c_vp10) to 51.04 degrees (ss_m40c_vm10); Kvco 51.8
+(ss_125c_vp10) to 103.4 MHz/V (ff_m40c_vm10), ff_pss 52.3; ceilings at
+vctrl = vdd 177.1 (ss_125c_vm10) to 289.8 MHz (ff_m40c_vm10), ff_pss 184.5.
+So ff_pss reaches the 150 MHz relock point again.
 
 ### Revision 2026-11-29 (the macro clock's period margin, 0.25 to 0.30)
 
