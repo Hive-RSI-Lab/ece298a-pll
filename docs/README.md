@@ -33,7 +33,7 @@ tools read them there, so this page points to them rather than moving them.
 | [../blocks/pll/tb/README.md](../blocks/pll/tb/README.md) | the whole-loop verification: linear model, co-simulation, corners, gate level |
 | [../test/README.md](../test/README.md) | the cocotb RTL test Tiny Tapeout's test workflow runs |
 | [../blocks/pll/analog/jitter/RESULT.md](../blocks/pll/analog/jitter/RESULT.md) | VCO and PLL jitter on the extracted layout |
-| [../blocks/pll/analog/mc/README.md](../blocks/pll/analog/mc/README.md) | Monte Carlo mismatch on the charge pump |
+| [../blocks/pll/analog/mc/README.md](../blocks/pll/analog/mc/README.md) | Monte Carlo mismatch on the analog benches (charge pump, overlap, start-up, VCO) |
 | [../blocks/pll/analog/reports/em_ir-notes.md](../blocks/pll/analog/reports/em_ir-notes.md) | the open em_ir FAIL on the analog macro |
 | [../blocks/pll/log/cosim_cov/README.md](../blocks/pll/log/cosim_cov/README.md) | where the cosim_cov run files came from |
 
@@ -41,10 +41,10 @@ tools read them there, so this page points to them rather than moving them.
 
 | Doc | What it is |
 |---|---|
-| [../blocks/pll/analog/log/H1-signoff.md](../blocks/pll/analog/log/H1-signoff.md), [H2-proceed.md](../blocks/pll/analog/log/H2-proceed.md) | the analog sign-off records |
-| `blocks/pll/*/log/P*-digest.md` | chip-flow's per-phase run digests (analog, digital and the block) |
+| [../blocks/pll/analog/log/H1-signoff.md](../blocks/pll/analog/log/H1-signoff.md), [H2-proceed.md](../blocks/pll/analog/log/H2-proceed.md) | the analog sign-off records: H1 approved (H1-ada9eb); H2 presented, not approved |
+| `blocks/pll/log/P*-digest.md`, `blocks/pll/*/log/P*-digest.md` | chip-flow's per-phase run digests (analog, digital and the block) |
 | [../blocks/pll/analog/log/fixer/it11/proposal.md](../blocks/pll/analog/log/fixer/it11/proposal.md) | one fixer iteration's notes (VCO stall at low vctrl) |
-| [../blocks/pll/digital/log/precheck_run/precheck/reports/results.md](../blocks/pll/digital/log/precheck_run/precheck/reports/results.md) | a precheck run's report |
+| [../blocks/pll/digital/log/precheck_run/precheck/reports/results.md](../blocks/pll/digital/log/precheck_run/precheck/reports/results.md) | an early precheck run (2026-10-05), not the submitted tile's; that record is `blocks/pll/reports/recorded/gate-precheck.json` |
 
 ## Superseded: kept for the record, read the newer one
 
