@@ -12,3 +12,18 @@ test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
 __pycache__/
+
+# Raw simulation output the scripts write; each check's recorded result is
+# committed under reports/recorded/ (see docs/README.md)
+blocks/pll/**/build/
+blocks/pll/log/cosim_pump_plan/*/gl/
+blocks/pll/log/cosim_pump_plan/*/cp.cir
+blocks/pll/log/cosim_pump_plan/*/cp.log
+blocks/pll/log/cosim_pump_plan/*.pex.ordered.*.spice
+blocks/pll/analog/log/false_lock_pex/
+blocks/pll/analog/log/jitter_pex/
+blocks/pll/analog/log/mc/
+blocks/pll/digital/log/cdc/
+blocks/pll/digital/log/lec/
+blocks/pll/log/false_lock_cosim/
+blocks/pll/log/macro_lib/

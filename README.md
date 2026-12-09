@@ -13,6 +13,17 @@ GF180 tile. A current-starved ring VCO is locked to the reference on `clk`, at
 - The paper (design and results, with figures): [docs/paper/paper.pdf](docs/paper/paper.pdf)
 - The datasheet: [docs/info.md](docs/info.md)
 - Goals and their status: [GOALS.md](GOALS.md)
+- Every doc in the repository, in one list: [docs/README.md](docs/README.md)
+
+## Top folders
+
+| Folder | What it holds |
+|---|---|
+| `blocks/pll/` | the design: the analog and digital halves, the whole-loop benches, recorded results (map below) |
+| `docs/` | the review, the paper, the datasheet, and the [index of every doc](docs/README.md) |
+| `src/`, `test/`, `info.yaml`, `gds/`, `lef/`, `gl/` | what Tiny Tapeout's flow reads: the tile's Verilog, its cocotb test, and the hardened tile |
+| `tests/` | the fast check every pull request runs, and the goals score |
+| `.github/workflows/` | CI: Tiny Tapeout's gds, docs and test workflows, and the check |
 
 ## Where it stands
 
