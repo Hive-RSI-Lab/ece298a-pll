@@ -11,9 +11,18 @@ tools read them there, so this page points to them rather than moving them.
 | [../README.md](../README.md) | the repository: what the PLL is, where it stands, where things are |
 | [review/README.md](review/README.md) | the review: where it stands, pictures, and the decisions with their reasons |
 | [review/stages.md](review/stages.md) | every gate, its recorded result, and the command to see it work (written by `review/stages.py`) |
+| [PLL_Present.pdf](PLL_Present.pdf) | the presentation page as a PDF: key graphs, the loop, block by block, loop analysis, layout, decisions (from the design site's Present page) |
 | [paper/paper.pdf](paper/paper.pdf) | the paper: design and results, with figures ([paper/README.md](paper/README.md) says how it is built) |
 | [info.md](info.md) | the datasheet (Tiny Tapeout's docs workflow reads it) |
 | [../GOALS.md](../GOALS.md) | the goals and how each closed |
+
+## Team notes (Dhyey)
+
+| Doc | What it is |
+|---|---|
+| [PLL_Design_Workflow.pdf](PLL_Design_Workflow.pdf) | a workbook for designing the PLL on paper: the basics and the loop, one block at a time |
+| [PLL Tapeout Learnings.pdf](PLL%20Tapeout%20Learnings.pdf) | what the tapeout taught us |
+| [PLL Tapeout Error Log.pdf](PLL%20Tapeout%20Error%20Log.pdf) | the errors hit during tapeout and how each was fixed |
 
 ## Design
 
