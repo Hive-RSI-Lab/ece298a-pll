@@ -11,10 +11,25 @@ tools read them there, so this page points to them rather than moving them.
 | [../README.md](../README.md) | the repository: what the PLL is, where it stands, where things are |
 | [review/README.md](review/README.md) | the review: where it stands, pictures, and the decisions with their reasons |
 | [review/stages.md](review/stages.md) | every gate, its recorded result, and the command to see it work (written by `review/stages.py`) |
-| [PLL_Present.pdf](PLL_Present.pdf) | the presentation page as a PDF: key graphs, the loop, block by block, loop analysis, layout, decisions (from the design site's Present page) |
+| [PLL_Present.pdf](PLL_Present.pdf) | the presentation page as a PDF: key graphs, the loop, block by block, loop analysis, layout, decisions (from the design site's Present page; ends with the manual tests and versions) |
 | [paper/paper.pdf](paper/paper.pdf) | the paper: design and results, with figures ([paper/README.md](paper/README.md) says how it is built) |
 | [info.md](info.md) | the datasheet (Tiny Tapeout's docs workflow reads it) |
 | [../GOALS.md](../GOALS.md) | the goals and how each closed |
+
+## The design site as PDFs
+
+Each page of the design site, printed as a document with a title page, numbered contents and page numbers. Links inside go to the public site. Rebuilt with `tools/site_pdf.py` in the site repo.
+
+| Doc | What it is |
+|---|---|
+| [site/01_Start.pdf](site/01_Start.pdf) | Start: where the design stands, where it is weak, where to find each part, manual tests and versions (Dhyey's hand-built VCO and inverter dry run, doc and server tool versions) |
+| [site/02_Blocks.pdf](site/02_Blocks.pdf) | Blocks: how the loop works and every block, with its sizing and why |
+| [site/03_Results.pdf](site/03_Results.pdf) | Results: lock, dividers, VCO tuning, every measure at every corner, Monte Carlo |
+| [site/04_Real_Sims.pdf](site/04_Real_Sims.pdf) | Real simulations: plots from the simulation runs on the submitted design |
+| [site/05_Datasheet.pdf](site/05_Datasheet.pdf) | Datasheet: loop behaviour, output spectrum, jitter and every measured value |
+| [site/06_Gates.pdf](site/06_Gates.pdf) | Gates: every check the design had to pass and where it stands |
+| [site/07_Review.pdf](site/07_Review.pdf) | Review: the decisions made, how to evaluate them, what changing each would cost |
+| [site/08_Verify.pdf](site/08_Verify.pdf) | Verify: every claim checked step by step, with evidence and how to reproduce it |
 
 ## Team notes (Dhyey)
 
