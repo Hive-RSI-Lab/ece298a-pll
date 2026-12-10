@@ -12,6 +12,10 @@ GF180 tile. A current-starved ring VCO is locked to the reference on `clk`, at
   [docs/review/stages.md](docs/review/stages.md)
 - The paper (design and results, with figures): [docs/paper/paper.pdf](docs/paper/paper.pdf)
 - The datasheet: [docs/info.md](docs/info.md)
+- The presentation as a PDF: [docs/PLL_Present.pdf](docs/PLL_Present.pdf)
+- Dhyey's team notes: the [design workbook (v4.2)](docs/PLL_Design_Workbook_v4.2.pdf),
+  the [tapeout learnings](docs/PLL_Tapeout_Learnings.pdf) and the
+  [tapeout error log](docs/PLL_Tapeout_Error_Log.pdf)
 - Goals and their status: [GOALS.md](GOALS.md)
 - Every doc in the repository, in one list: [docs/README.md](docs/README.md)
 

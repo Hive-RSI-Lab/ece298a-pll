@@ -20,9 +20,9 @@ tools read them there, so this page points to them rather than moving them.
 
 | Doc | What it is |
 |---|---|
-| [PLL_Design_Workflow.pdf](PLL_Design_Workflow.pdf) | a workbook for designing the PLL on paper: the basics and the loop, one block at a time |
-| [PLL Tapeout Learnings.pdf](PLL%20Tapeout%20Learnings.pdf) | what the tapeout taught us |
-| [PLL Tapeout Error Log.pdf](PLL%20Tapeout%20Error%20Log.pdf) | the errors hit during tapeout and how each was fixed |
+| [PLL_Design_Workbook_v4.2.pdf](PLL_Design_Workbook_v4.2.pdf) | v4.2 (Dec 10), the workbook for designing the PLL on paper: the basics, each block (VCO, divider, PFD, charge pump), the loop with C1, R and C2, noise, then building it in simulation and Magic and measuring spectrum, jitter and specs; ends with a design sheet |
+| [PLL_Tapeout_Learnings.pdf](PLL_Tapeout_Learnings.pdf) | what the tapeout taught us; this version adds the VCO layout notes (placement, snake resistor, taps, vias, extraction) |
+| [PLL_Tapeout_Error_Log.pdf](PLL_Tapeout_Error_Log.pdf) | the errors hit during tapeout and how each was fixed, now in design-flow order (tools and setup, the inverter dry run, then the VCO) with a contents page and rules of thumb |
 
 ## Design
 
